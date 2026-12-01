@@ -1,27 +1,29 @@
 """
 BrightCity — Mening Obod Shahrim (@brightcityuzbot)
 Telegram orqali ro'yxatdan o'tish va saytga avtomatik ulash (Magic Link) boti.
-
-O'rnatish:
-    pip install pyTelegramBotAPI
-
-Ishga tushirish:
-    python bot.py
+Bulutli serverda (Render.com) 24/7 ishlashga moslashtirilgan.
 """
 
+import os
+import threading
 import urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import telebot
 from telebot import types
 
 # ==========================================================
-# 1. SOZLAMALAR (FAKAT KOMPYUTERINGIZDA TO'LDIRING)
+# 1. SOZLAMALAR
 # ==========================================================
-# @BotFather bergan maxfiy tokenni kompyuteringizda shu yerga qo'ying
-# (GitHub'ga yuklaganda bu joy bo'sh tursin!):
-BOT_TOKEN = ""
+# Bulutli serverda (Render) token Environment Variables orqali olinadi.
+# Kompyuterda tekshirmoqchi bo'lsangiz, bo'sh qo'shtirnoq ichiga yozishingiz mumkin
+# (lekin GitHub'ga yuklaganda bo'sh qoldiring!).
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 
 # Sizning GitHub Pages sayt manzilingiz:
 SITE_URL = "https://imperiumteamuz.github.io/brightcity/"
+
+if not BOT_TOKEN:
+    raise ValueError("BOT_TOKEN topilmadi! Serverda Environment Variable sifatida BOT_TOKEN qo'shing.")
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
@@ -30,7 +32,33 @@ user_sessions = {}
 
 
 # ==========================================================
-# 2. /start BUYRUQINI QABUL QILISH
+# 2. BULUTLI SERVER (RENDER) UCHUN KICHIK WEB-SERVER
+# ==========================================================
+class HealthCheckHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write("BrightCity Bot 24/7 ishlamoqda!".encode("utf-8"))
+
+    def log_message(self, format, *args):
+        # Keraksiz loglarni yashirish
+        pass
+
+
+def start_health_server():
+    port = int(os.environ.get("PORT", 8080))
+    try:
+        server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
+        print(f"🌐 Server {port}-portda ishga tushdi.")
+        server.serve_forever()
+    except OSError:
+        # Lokal kompyuterda port band bo'lsa ham bot ishlashda davom etadi
+        pass
+
+
+# ==========================================================
+# 3. /start BUYRUQINI QABUL QILISH
 # ==========================================================
 @bot.message_handler(commands=["start"])
 def handle_start(message):
@@ -42,7 +70,6 @@ def handle_start(message):
             "username": message.from_user.username or f"id{chat_id}",
         }
 
-        # Kontaktni ulashish tugmasini yaratish
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
         contact_btn = types.KeyboardButton(
             text="📱 Kontaktni ulashish (Share Contact)",
@@ -63,7 +90,7 @@ def handle_start(message):
 
 
 # ==========================================================
-# 3. KONTAKTNI QABUL QILISH VA ISM-FAMILIYA SO'RASH
+# 4. KONTAKTNI QABUL QILISH VA ISM-FAMILIYA SO'RASH
 # ==========================================================
 @bot.message_handler(content_types=["contact"])
 def handle_contact(message):
@@ -81,7 +108,6 @@ def handle_contact(message):
             "username": username,
         }
 
-        # Klaviaturani yopish va ism-familiya so'rash
         bot.send_message(
             chat_id,
             f"✅ Telefon raqamingiz tasdiqlandi: <code>{phone}</code>\n\n"
@@ -95,7 +121,7 @@ def handle_contact(message):
 
 
 # ==========================================================
-# 4. ISM-FAMILIYANI QABUL QILISH VA SAYTGA KIRISH HAVOLASINI YUBORISH
+# 5. ISM-FAMILIYANI QABUL QILISH VA SAYTGA KIRISH HAVOLASINI YUBORISH
 # ==========================================================
 @bot.message_handler(content_types=["text"])
 def handle_text(message):
@@ -103,7 +129,6 @@ def handle_text(message):
         chat_id = message.chat.id
         session = user_sessions.get(chat_id)
 
-        # Agar foydalanuvchi ism-familiya bosqichida bo'lsa
         if session and session.get("step") == "waiting_name":
             full_name = message.text.strip()
             if len(full_name) < 3:
@@ -113,7 +138,6 @@ def handle_text(message):
             phone = session.get("phone", "")
             username = session.get("username", "")
 
-            # Saytga avtomatik kirish (Magic Link) parametrlarini tuzish
             query_params = urllib.parse.urlencode(
                 {
                     "tg_auth": "1",
@@ -134,7 +158,6 @@ def handle_text(message):
                 "Endi saytga kirish uchun pastdagi tugmani bosing:"
             )
 
-            # Telegram faqat HTTPS havolalarni Inline tugma sifatida qabul qiladi
             if magic_link.startswith("https://"):
                 inline_kb = types.InlineKeyboardMarkup()
                 login_btn = types.InlineKeyboardButton(
@@ -149,7 +172,6 @@ def handle_text(message):
                     reply_markup=inline_kb,
                 )
             else:
-                # Agar localhost ishlatilsa, havolani matn sifatida yuborish
                 bot.send_message(
                     chat_id,
                     f"{summary_text}\n\n🔗 {magic_link}",
@@ -165,8 +187,9 @@ def handle_text(message):
 
 
 # ==========================================================
-# 5. BOTNI ISHGA TUSHIRISH
+# 6. BOTNI ISHGA TUSHIRISH
 # ==========================================================
 if __name__ == "__main__":
-    print("🚀 @brightcityuzbot ishga tushdi! To'xtatish uchun Ctrl+C bosing.")
+    threading.Thread(target=start_health_server, daemon=True).start()
+    print("🚀 @brightcityuzbot ishga tushdi!")
     bot.infinity_polling(skip_pending=True)
