@@ -1,14 +1,26 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>BrightCity — Mening Obod Shahrim</title>
     
-    <!-- Tailwind CSS -->
+    <!-- Tailwind CSS & Dark Mode Config -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     
-    <!-- Leaflet CSS & JS (Interaktiv xarita uchun) -->
+    <!-- Leaflet CSS & JS (Interaktiv xarita) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
@@ -21,25 +33,23 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
             -webkit-tap-highlight-color: transparent;
         }
         
-        /* Xarita konteyneri */
         #map {
             height: 100%;
             width: 100%;
             z-index: 10;
         }
 
-        /* Maxsus xarita pinlari animatsiyasi */
+        /* Xarita pinlari animatsiyasi */
         .custom-pin {
             display: flex;
             align-items: center;
             justify-content: center;
             border-radius: 50%;
             border: 3px solid white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
             transition: transform 0.2s ease;
         }
         .custom-pin:hover {
@@ -58,12 +68,12 @@
             animation: pulse-blue-ring 2s infinite;
         }
         @keyframes pulse-blue-ring {
-            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65); }
             70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
             100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
         }
 
-        /* Yashirin scrollbar (gorizontal filtrlar uchun) */
+        /* Yashirin scrollbar */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -71,311 +81,318 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
     </style>
 </head>
-<body class="text-slate-800 flex flex-col min-h-screen bg-slate-50">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col min-h-screen transition-colors duration-300">
 
     <!-- ===================================================== -->
     <!-- YUQORI NAVIGATSIYA PANELI (HEADER)                    -->
     <!-- ===================================================== -->
-    <header class="sticky top-0 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 px-3 sm:px-6 py-3 flex items-center justify-between z-40 shadow-md">
-        <!-- Logo va Startap nomi -->
+    <header class="sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 py-3 flex items-center justify-between z-40 transition-colors duration-300">
+        <!-- Logo -->
         <div onclick="showCitizenFeed()" class="flex items-center gap-2.5 cursor-pointer select-none">
-            <div class="bg-gradient-to-tr from-emerald-500 to-cyan-500 p-2 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/25">
-                <i data-lucide="sparkles" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+            <div class="bg-gradient-to-tr from-emerald-500 to-teal-400 p-2 rounded-2xl flex items-center justify-center shadow-md shadow-emerald-500/20">
+                <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
             </div>
             <div>
                 <div class="flex items-center gap-1.5">
-                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-emerald-100 to-cyan-200 bg-clip-text text-transparent">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
                         BrightCity
                     </h1>
-                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 sm:px-2 py-0.5 rounded-full">
+                    <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-full">
                         Urganch
                     </span>
                 </div>
-                <p class="text-[10px] sm:text-xs text-slate-400 leading-tight">Mening Obod Shahrim</p>
+                <p data-i18n="brand_subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 leading-tight">Mening Obod Shahrim</p>
             </div>
         </div>
 
-        <!-- O'ng tomon: Asosiy tugmalar -->
-        <div class="flex items-center gap-2 sm:gap-2.5">
-            <!-- Bitta tugma bilan Xaritani ochish / yopish (Desktop) -->
-            <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden md:flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-semibold px-3.5 py-2 rounded-xl text-sm transition-all active:scale-95">
-                <i data-lucide="map" class="w-4 h-4 text-emerald-400"></i>
-                <span>Xaritada ko‘rish</span>
+        <!-- O'ng tomon: Til, Tun rejimi, Kirish, Mas'ullar -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+            
+            <!-- Til tanlash (UZ / RU / EN) -->
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
+                <button onclick="setLanguage('uz')" id="lang-uz" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">UZ</button>
+                <button onclick="setLanguage('ru')" id="lang-ru" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">RU</button>
+                <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">EN</button>
+            </div>
+
+            <!-- Tun / Kun rejimi tugmasi -->
+            <button onclick="toggleTheme()" id="btn-theme-toggle" title="Tun / Kun rejimi" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
+                <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             </button>
 
-            <!-- Telegram Bot Kirish Tugmasi (Kirilmagan holat) -->
-            <button id="btn-telegram-login" onclick="openTelegramModal()" class="flex items-center gap-1.5 sm:gap-2 bg-[#24A1DE] hover:bg-[#1d8ec4] text-white font-semibold px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-lg shadow-[#24A1DE]/25 transition-all active:scale-95">
+            <!-- Xaritada ko'rish (Desktop) -->
+            <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 font-semibold px-3 py-2 rounded-xl text-xs transition-all active:scale-95">
+                <i data-lucide="map" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+                <span data-i18n="nav_map">Xarita</span>
+            </button>
+
+            <!-- Telegram Kirish (Kirilmagan) -->
+            <button id="btn-telegram-login" onclick="openTelegramModal()" class="flex items-center gap-1.5 bg-[#24A1DE] hover:bg-[#1d8ec4] text-white font-semibold px-3 py-2 rounded-xl text-xs shadow-sm shadow-[#24A1DE]/25 transition-all active:scale-95">
                 <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                <span class="hidden sm:inline">Telegram orqali kirish</span>
-                <span class="sm:hidden">Kirish</span>
+                <span data-i18n="btn_login" class="hidden sm:inline">Kirish</span>
             </button>
 
-            <!-- Foydalanuvchi Profili (Kirilgan holat) -->
-            <div id="user-profile-badge" class="hidden items-center gap-2 bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl">
-                <div class="relative">
-                    <div id="user-avatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#24A1DE] to-emerald-400 flex items-center justify-center font-bold text-xs text-white">
-                        SS
-                    </div>
-                    <span title="Telegram Bot tasdiqlangan" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-800 rounded-full"></span>
+            <!-- Foydalanuvchi Profili (Kirilgan) -->
+            <div id="user-profile-badge" class="hidden items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-xl">
+                <div id="user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#24A1DE] to-emerald-400 flex items-center justify-center font-bold text-xs text-white">
+                    SS
                 </div>
-                <div class="hidden sm:block text-left leading-tight">
-                    <div class="flex items-center gap-1">
-                        <span id="user-fullname" class="text-xs font-bold text-white">Shahriyor S.</span>
-                        <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 rounded">✅</span>
-                    </div>
-                    <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
-                        <span id="user-handle" class="text-[#38bdf8]">@saparbayev_0_7</span>
+                <div class="hidden md:block text-left leading-tight">
+                    <div id="user-fullname" class="text-xs font-bold text-slate-900 dark:text-white">Shahriyor S.</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                        <span id="user-handle" class="text-[#24A1DE]">@user</span>
                         <span>•</span>
-                        <span class="text-amber-400 font-semibold" id="user-points">120 ball</span>
+                        <span id="user-points" class="text-amber-600 dark:text-amber-400 font-semibold">100</span>
                     </div>
                 </div>
-                <button onclick="logoutTelegram()" title="Chiqish" class="text-slate-400 hover:text-rose-400 p-1">
+                <button onclick="logoutTelegram()" title="Chiqish" class="text-slate-400 hover:text-rose-500 p-1">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
 
-            <!-- Muammo Qo'shish Tugmasi (Desktop) -->
-            <button onclick="openReportModal()" class="hidden md:flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white font-semibold px-3.5 py-2 rounded-xl text-sm shadow-lg shadow-rose-600/30 transition-all active:scale-95">
-                <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                <span>Muammo yuborish</span>
-            </button>
-
-            <!-- Faqat Mas'ul Davlat Xodimlari uchun yopiq kirish tugmasi -->
-            <button id="btn-gov-access" onclick="handleGovAccessClick()" title="Faqat mas'ul davlat idoralari xodimlari uchun" class="hidden md:flex items-center gap-1.5 text-slate-400 hover:text-emerald-400 bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all">
-                <i id="gov-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i>
-                <span id="gov-btn-text">Mas'ullar</span>
+            <!-- Mas'ullar sahifasiga o'tish (Desktop) -->
+            <button id="btn-gov-access" onclick="openGovSection()" class="hidden md:flex items-center gap-1.5 bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold transition-all active:scale-95">
+                <i id="gov-lock-icon" data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                <span id="gov-btn-text" data-i18n="nav_officials">Mas'ullar</span>
             </button>
         </div>
     </header>
 
     <!-- ===================================================== -->
-    <!-- 1. ASOSIY EKRAN: FUQARO RO'YXATI (FEED-FIRST)         -->
+    <!-- 1. ASOSIY SAHIFA (SODDA, CHIROYLI FEED)               -->
     <!-- ===================================================== -->
-    <main id="citizen-feed-view" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-10 space-y-5">
+    <main id="citizen-feed-view" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-12 space-y-6">
         
-        <!-- Ixcham Hero & Tezkor Harakatlar Paneli -->
-        <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-slate-800 relative overflow-hidden">
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                <div class="max-w-xl">
-                    <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold px-2.5 py-1 rounded-full mb-2.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Xalq va Shahar Xizmatlari Hamkorligi
-                    </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
-                        Shahrimizni birgalikda obod qilamiz!
+        <!-- Zamonaviy ixcham Hero Bo'limi -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-slate-900 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/10 border border-emerald-500/20">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-xl space-y-2.5">
+                    <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-emerald-100 text-[11px] font-bold px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span data-i18n="hero_badge">Xalq va Shahar Xizmatlari Hamkorligi</span>
+                    </span>
+                    <h2 data-i18n="hero_title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                        Shahrimizni birgalikda obod qilamiz
                     </h2>
-                    <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
-                        Singan asfalt, nosoz svetofor, yonmayotgan chiroq yoki ochiq lyuk ko‘rdingizmi? Rasmga olib yuboring — aniq GPS bilan mas'ul idoralarga yetkazamiz.
+                    <p data-i18n="hero_desc" class="text-xs sm:text-sm text-emerald-50/90 dark:text-slate-300 leading-relaxed">
+                        Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga olib yuboring — aniq GPS bilan mas'ul idoralarga yetkazamiz.
                     </p>
                 </div>
 
-                <!-- Tezkor Tugmalar (Bitta tugma bilan Xaritani ochish + Muammo yuborish) -->
-                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-                    <button onclick="openMapView()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-900 font-bold px-4 py-3 rounded-2xl text-sm shadow-lg transition-all active:scale-95">
-                        <i data-lucide="map-pinned" class="w-4 h-4 text-emerald-600"></i>
-                        <span>Xaritada ko‘rish</span>
+                <!-- 2 ta asosiy ko'zga tashlanadigan tugma -->
+                <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                    <button onclick="openReportModal()" class="flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-900 font-bold px-5 py-3.5 rounded-2xl text-sm shadow-lg transition-all active:scale-95">
+                        <i data-lucide="camera" class="w-4 h-4 text-rose-600"></i>
+                        <span data-i18n="btn_report">Muammo yuborish</span>
                     </button>
-                    <button onclick="openReportModal()" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 text-white font-bold px-4 py-3 rounded-2xl text-sm shadow-lg shadow-rose-600/30 transition-all active:scale-95">
-                        <i data-lucide="camera" class="w-4 h-4"></i>
-                        <span>Muammo yuborish</span>
+                    <button onclick="openMapView()" class="flex items-center justify-center gap-2 bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/25 text-white font-bold px-5 py-3.5 rounded-2xl text-sm transition-all active:scale-95">
+                        <i data-lucide="map-pinned" class="w-4 h-4 text-emerald-300"></i>
+                        <span data-i18n="btn_open_map">Xaritada ko‘rish</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Ixcham Statistika Satri -->
-            <div class="relative z-10 grid grid-cols-3 gap-2 sm:gap-4 mt-5 pt-4 border-t border-white/10 text-center sm:text-left">
-                <div>
-                    <div class="text-[11px] text-slate-400">Jami murojaatlar</div>
-                    <div id="feed-stat-total" class="text-lg sm:text-xl font-extrabold text-white">6</div>
+            <!-- Ixcham Statistika -->
+            <div class="relative z-10 grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/15">
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center sm:text-left">
+                    <div data-i18n="stat_total" class="text-[11px] text-emerald-100/80">Jami murojaatlar</div>
+                    <div id="feed-stat-total" class="text-xl sm:text-2xl font-extrabold mt-0.5">0</div>
                 </div>
-                <div>
-                    <div class="text-[11px] text-slate-400">Ta'mirlanmoqda</div>
-                    <div id="feed-stat-progress" class="text-lg sm:text-xl font-extrabold text-amber-400">1</div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center sm:text-left">
+                    <div data-i18n="stat_progress" class="text-[11px] text-emerald-100/80">Jarayonda</div>
+                    <div id="feed-stat-progress" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">0</div>
                 </div>
-                <div>
-                    <div class="text-[11px] text-slate-400">Hal qilindi ✅</div>
-                    <div id="feed-stat-fixed" class="text-lg sm:text-xl font-extrabold text-emerald-400">2</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Filtrlar: Status va Toifalar -->
-        <section class="space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <!-- Status Filtrlar -->
-                <div class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-2xl text-xs font-bold w-full sm:w-auto">
-                    <button onclick="setFilter('all')" id="filter-all" class="py-2 px-3 rounded-xl bg-white text-slate-900 shadow-sm transition-all">
-                        Barchasi
-                    </button>
-                    <button onclick="setFilter('new')" id="filter-new" class="py-2 px-3 rounded-xl text-slate-600 hover:text-rose-600 transition-all flex items-center justify-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-rose-500"></span> Yangi
-                    </button>
-                    <button onclick="setFilter('progress')" id="filter-progress" class="py-2 px-3 rounded-xl text-slate-600 hover:text-amber-600 transition-all flex items-center justify-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-amber-500"></span> Jarayon
-                    </button>
-                    <button onclick="setFilter('fixed')" id="filter-fixed" class="py-2 px-3 rounded-xl text-slate-600 hover:text-emerald-600 transition-all flex items-center justify-center gap-1">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Bitgan
-                    </button>
-                </div>
-
-                <!-- Toifa Filtrlar (Gorizontal skroll) -->
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-                    <button onclick="setCategoryFilter('all')" id="cat-all" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all">
-                        Hamma soha
-                    </button>
-                    <button onclick="setCategoryFilter('road')" id="cat-road" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-slate-400 transition-all">
-                        🕳️ Yo‘llar
-                    </button>
-                    <button onclick="setCategoryFilter('traffic')" id="cat-traffic" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-slate-400 transition-all">
-                        🚦 Svetofor
-                    </button>
-                    <button onclick="setCategoryFilter('light')" id="cat-light" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-slate-400 transition-all">
-                        💡 Yoritish
-                    </button>
-                    <button onclick="setCategoryFilter('city')" id="cat-city" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-slate-400 transition-all">
-                        🌳 Obodonlashtirish
-                    </button>
+                <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center sm:text-left">
+                    <div data-i18n="stat_fixed" class="text-[11px] text-emerald-100/80">Hal qilindi</div>
+                    <div id="feed-stat-fixed" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">0</div>
                 </div>
             </div>
         </section>
 
-        <!-- Muammolar Kartochkalari Gridi -->
-        <section id="issues-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <!-- JS orqali dinamik to'ldiriladi -->
+        <!-- Sodda va toza Filtrlar -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Status filtrlari -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-200/70 dark:bg-slate-800/90 p-1 rounded-2xl text-xs font-bold">
+                <button onclick="setFilter('all')" id="filter-all" class="py-2 px-3 rounded-xl transition-all"></button>
+                <button onclick="setFilter('new')" id="filter-new" class="py-2 px-3 rounded-xl transition-all"></button>
+                <button onclick="setFilter('progress')" id="filter-progress" class="py-2 px-3 rounded-xl transition-all"></button>
+                <button onclick="setFilter('fixed')" id="filter-fixed" class="py-2 px-3 rounded-xl transition-all"></button>
+            </div>
+
+            <!-- Soha filtrlari -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+                <button onclick="setCategoryFilter('all')" id="cat-all" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"></button>
+                <button onclick="setCategoryFilter('road')" id="cat-road" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"></button>
+                <button onclick="setCategoryFilter('traffic')" id="cat-traffic" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"></button>
+                <button onclick="setCategoryFilter('light')" id="cat-light" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"></button>
+                <button onclick="setCategoryFilter('city')" id="cat-city" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all"></button>
+            </div>
+        </section>
+
+        <!-- Muammolar Kartochkalari -->
+        <section id="issues-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- JS orqali chiziladi -->
         </section>
     </main>
 
     <!-- ===================================================== -->
-    <!-- 2. TO'LIQ EKRANLI XARITA REJIMI (BITTA TUGMA ORQALI)  -->
+    <!-- 2. TO'LIQ EKRANLI XARITA SAHIFASI                     -->
     <!-- ===================================================== -->
-    <main id="map-fullscreen-view" class="hidden fixed inset-x-0 top-[60px] sm:top-[68px] bottom-[64px] md:bottom-0 z-30 bg-slate-200">
+    <main id="map-fullscreen-view" class="hidden fixed inset-x-0 top-[61px] sm:top-[65px] bottom-[64px] md:bottom-0 z-30 bg-slate-200 dark:bg-slate-900">
         <div id="map"></div>
 
-        <!-- Yuqori chap: Ro'yxatga qaytish tugmasi -->
-        <div class="absolute top-3 left-3 z-20 flex items-center gap-2">
-            <button onclick="showCitizenFeed()" class="bg-white/95 hover:bg-white backdrop-blur-md text-slate-900 font-bold px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200 text-xs sm:text-sm flex items-center gap-2 transition-all active:scale-95">
+        <!-- Ro'yxatga qaytish -->
+        <div class="absolute top-3 left-3 z-20">
+            <button onclick="showCitizenFeed()" class="bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-white font-bold px-4 py-2.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm flex items-center gap-2 transition-all active:scale-95">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                <span>Ro‘yxatga qaytish</span>
+                <span data-i18n="btn_back_list">Ro‘yxatga qaytish</span>
             </button>
         </div>
 
-        <!-- O'ng pastki: Mening aniq GPS joylashuvim tugmasi -->
-        <div class="absolute bottom-20 sm:bottom-6 right-3 sm:right-5 z-20 flex flex-col gap-2 items-end">
+        <!-- Mening joylashuvim -->
+        <div class="absolute bottom-20 sm:bottom-6 right-3 sm:right-5 z-20">
             <button onclick="locateMeOnMap()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs sm:text-sm transition-all active:scale-95">
                 <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                <span>Mening joylashuvim</span>
+                <span data-i18n="btn_my_location">Mening joylashuvim</span>
             </button>
         </div>
 
-        <!-- Pastki chap: Xarita belgilari (Ixcham) -->
-        <div class="absolute bottom-4 left-3 z-20 bg-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200/80 max-w-[260px] sm:max-w-xs">
-            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-700">
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Yangi</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Jarayon</span>
-                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Bitgan</span>
+        <!-- Xarita izohi -->
+        <div class="absolute bottom-4 left-3 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 max-w-[270px]">
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> <span data-i18n="status_new">Yangi</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="status_progress">Jarayon</span></span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> <span data-i18n="status_fixed">Hal qilindi</span></span>
             </div>
-            <div id="map-pin-action" class="hidden mt-2 pt-2 border-t border-slate-200">
+            <div id="map-pin-action" class="hidden mt-2 pt-2 border-t border-slate-200 dark:border-slate-700">
                 <button onclick="openReportModal(true)" class="w-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-                    Shu nuqtadan muammo yuborish
+                    <span data-i18n="btn_report_here">Shu nuqtadan yuborish</span>
                 </button>
             </div>
         </div>
     </main>
 
     <!-- ===================================================== -->
-    <!-- 3. DAVLAT MAS'ULLARI ADMIN PANELI (YOPIQ TIZIM)       -->
+    <!-- 3. ALOHIDA SAHIFA: MAS'ULLAR LOGIN & PAROL            -->
     <!-- ===================================================== -->
-    <main id="agency-view" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 pb-24 md:pb-10 space-y-6">
-        
-        <!-- Yuqori Banner -->
-        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 rounded-3xl p-5 sm:p-6 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
-                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                    Yopiq Xizmat Portali • Urganch Shahar Hokimligi va Yo‘l Idorasi
+    <main id="gov-login-page" class="hidden flex-1 flex items-center justify-center px-4 py-10 pb-24 md:pb-12">
+        <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold">Dispetcherlik va Tezkor Nazorat Markazi</h2>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                    Mas'ul xodim: <strong id="agency-officer-name" class="text-white">A. Karimov (ID: OBOD-01)</strong>. Status o‘zgarganda fuqaroga <strong>@brightcityuzbot</strong> orqali avtomatik xabar ketadi.
+                <h2 data-i18n="gov_login_title" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                    Mas'ullar Xizmat Portali
+                </h2>
+                <p data-i18n="gov_login_desc" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    Shahar hokimligi, yo‘l va obodonlashtirish idorasi xodimlari uchun yopiq bo‘lim
                 </p>
             </div>
-            <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                <button onclick="logoutGovOfficial()" class="w-full sm:w-auto bg-white/10 hover:bg-rose-600 border border-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
-                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                    Paneldan chiqish
+
+            <form onsubmit="submitGovLogin(event)" class="space-y-4">
+                <div>
+                    <label data-i18n="gov_id_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Xodim Logini (ID)</label>
+                    <input id="gov-id-input" type="text" required placeholder="OBOD-01" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label data-i18n="gov_pin_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Parol (PIN-kod)</label>
+                    <input id="gov-pin-input" type="password" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div id="gov-login-error" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 p-3 rounded-xl">
+                    ❌ Login yoki parol noto‘g‘ri! (Demo: OBOD-01 / 2026)
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.99]">
+                    <span data-i18n="gov_btn_enter">Xizmat paneliga kirish</span>
+                </button>
+            </form>
+
+            <!-- Taqdimot uchun tezkor demo to'ldirish -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2.5 text-center">
+                <button type="button" onclick="fillDemoGovCredentials()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                    ⚡ <span data-i18n="gov_demo_fill">Demo login va parolni avtomatik kiritish (OBOD-01 / 2026)</span>
+                </button>
+                <button type="button" onclick="showCitizenFeed()" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
+                    ← <span data-i18n="btn_back_home">Bosh sahifaga qaytish</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================== -->
+    <!-- 4. ALOHIDA SAHIFA: MAS'ULLAR BOSHQARUV & TAHRIRLASH   -->
+    <!-- ===================================================== -->
+    <main id="agency-view" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 pb-24 md:pb-12 space-y-6">
+        
+        <!-- Yuqori Banner -->
+        <div class="bg-slate-900 dark:bg-slate-900/90 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-1">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span data-i18n="agency_badge">Mas'ullar Ishchi Kabineti</span>
+                </div>
+                <h2 data-i18n="agency_title" class="text-xl sm:text-2xl font-extrabold">Ishlarni Boshqarish va Tahrirlash</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    <span data-i18n="agency_officer">Mas'ul xodim:</span> <strong class="text-white">A. Karimov (ID: OBOD-01)</strong>
+                </p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button onclick="showCitizenFeed()" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2.5 rounded-xl text-xs transition-colors">
+                    <span data-i18n="btn_view_site">Saytni ko‘rish</span>
+                </button>
+                <button onclick="logoutGovOfficial()" class="flex-1 sm:flex-none bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="btn_logout">Chiqish</span>
                 </button>
             </div>
         </div>
 
-        <!-- KPI Statistika Kartochkalari -->
+        <!-- KPI Statistika -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase">Jami murojaat</span>
-                    <div class="p-2 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="layers" class="w-4 h-4"></i></div>
-                </div>
-                <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">6</div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <span data-i18n="stat_total" class="text-xs font-bold text-slate-500 dark:text-slate-400">Jami murojaatlar</span>
+                <div id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0</div>
             </div>
-
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase">Yangi</span>
-                    <div class="p-2 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
-                </div>
-                <div id="kpi-new" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-2">3</div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <span data-i18n="status_new" class="text-xs font-bold text-slate-500 dark:text-slate-400">Yangi</span>
+                <div id="kpi-new" class="text-2xl sm:text-3xl font-extrabold text-rose-600 mt-1">0</div>
             </div>
-
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase">Jarayonda</span>
-                    <div class="p-2 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="wrench" class="w-4 h-4"></i></div>
-                </div>
-                <div id="kpi-progress" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-2">1</div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <span data-i18n="status_progress" class="text-xs font-bold text-slate-500 dark:text-slate-400">Jarayonda</span>
+                <div id="kpi-progress" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">0</div>
             </div>
-
-            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-400 uppercase">Hal qilingan</span>
-                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
-                </div>
-                <div id="kpi-fixed" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-2">2</div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <span data-i18n="status_fixed" class="text-xs font-bold text-slate-500 dark:text-slate-400">Hal qilindi</span>
+                <div id="kpi-fixed" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">0</div>
             </div>
         </div>
 
-        <!-- Boshqaruv Jadvali -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-200">
-                <h3 class="font-bold text-base sm:text-lg text-slate-800">Shahar muammolari (Ustuvorlik bo‘yicha)</h3>
-                <p class="text-xs text-slate-500">Eng ko‘p fuqarolar tasdiqlagan murojaatlar birinchi navbatda ko‘rsatiladi</p>
+        <!-- Mas'ullar Jadvali (Tahrirlash imkoniyati bilan) -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h3 data-i18n="agency_table_title" class="font-bold text-base text-slate-900 dark:text-white">Murojaatlar ro‘yxati (Ustuvorlik bo‘yicha)</h3>
+                    <p data-i18n="agency_table_sub" class="text-xs text-slate-500 dark:text-slate-400">Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va ta'mirlangan rasmni yuklashingiz mumkin</p>
+                </div>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[650px]">
+                <table class="w-full text-left border-collapse min-w-[700px]">
                     <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
-                            <th class="py-3.5 px-4">Rasm & Muammo</th>
-                            <th class="py-3.5 px-4">Manzil & GPS</th>
-                            <th class="py-3.5 px-4">Ovozlar</th>
-                            <th class="py-3.5 px-4">Holat</th>
-                            <th class="py-3.5 px-4 text-right">Boshqaruv</th>
+                        <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
+                            <th data-i18n="th_issue" class="py-3.5 px-4">Rasm & Muammo</th>
+                            <th data-i18n="th_location" class="py-3.5 px-4">Manzil & Izoh</th>
+                            <th data-i18n="th_votes" class="py-3.5 px-4">Ovozlar</th>
+                            <th data-i18n="th_status" class="py-3.5 px-4">Holat</th>
+                            <th data-i18n="th_actions" class="py-3.5 px-4 text-right">Tahrirlash / Boshqaruv</th>
                         </tr>
                     </thead>
-                    <tbody id="agency-table-body" class="divide-y divide-slate-100 text-sm">
+                    <tbody id="agency-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                         <!-- JS orqali to'ldiriladi -->
                     </tbody>
                 </table>
@@ -384,23 +401,39 @@
     </main>
 
     <!-- ===================================================== -->
-    <!-- MODAL 2: TELEGRAM BOT (@brightcityuzbot) ORQALI KIRISH -->
+    <!-- MOBIL PASTKI NAVIGATSIYA PANELI                       -->
     <!-- ===================================================== -->
-    <div id="telegram-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
-            
-            <!-- Telegram App Yuqori Paneli -->
-            <div class="bg-[#24A1DE] text-white px-4 py-3.5 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-full bg-white text-[#24A1DE] flex items-center justify-center font-extrabold shadow">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex items-center justify-around z-40">
+        <button id="mob-nav-feed" onclick="showCitizenFeed()" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px]">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span data-i18n="nav_home">Asosiy</span>
+        </button>
+        <button id="mob-nav-map" onclick="openMapView()" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px]">
+            <i data-lucide="map" class="w-5 h-5"></i>
+            <span data-i18n="nav_map">Xarita</span>
+        </button>
+        <button onclick="openReportModal()" class="flex flex-col items-center justify-center -mt-5 bg-rose-600 text-white w-12 h-12 rounded-2xl shadow-lg shadow-rose-600/35 active:scale-95 transition-transform">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+        </button>
+        <button id="mob-nav-gov" onclick="openGovSection()" class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px]">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+            <span data-i18n="nav_officials">Mas'ullar</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================== -->
+    <!-- MODAL 1: TELEGRAM BOT (@brightcityuzbot) KIRISH       -->
+    <!-- ===================================================== -->
+    <div id="telegram-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="bg-[#24A1DE] text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-white text-[#24A1DE] flex items-center justify-center shadow">
                         <i data-lucide="bot" class="w-6 h-6"></i>
                     </div>
                     <div>
-                        <div class="flex items-center gap-1.5">
-                            <h3 class="font-bold text-sm">BrightCity Rasmiy Bot</h3>
-                            <span class="bg-white/20 text-[10px] px-1.5 py-0.5 rounded font-semibold">BOT</span>
-                        </div>
-                        <p class="text-[11px] text-blue-100">@brightcityuzbot • Haqiqiy ulanish</p>
+                        <h3 class="font-bold text-sm">BrightCity Rasmiy Bot</h3>
+                        <p class="text-[11px] text-blue-100">@brightcityuzbot</p>
                     </div>
                 </div>
                 <button onclick="closeTelegramModal()" class="text-white/80 hover:text-white p-1">
@@ -408,35 +441,22 @@
                 </button>
             </div>
 
-            <!-- 3 qadamli tushuntirish -->
             <div class="p-5 space-y-4">
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3 text-xs text-slate-700">
-                    <p class="font-bold text-slate-900 text-sm">Telegram orqali 10 soniyada kiring:</p>
-                    <div class="flex items-start gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-[#24A1DE] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">1</span>
-                        <p>Pastdagi tugmani bosib <strong>@brightcityuzbot</strong> botiga o‘ting va <strong>Start</strong> bosing.</p>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-[#24A1DE] text-white font-bold flex items-center justify-center shrink-0 text-[11px]">2</span>
-                        <p>Botda <strong>"📱 Kontaktni ulashish"</strong> tugmasini bosing va ism-familiyangizni yozing.</p>
-                    </div>
-                    <div class="flex items-start gap-2.5">
-                        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">3</span>
-                        <p>Bot yuborgan <strong>"✅ BrightCity saytiga kirish"</strong> tugmasini bosing — profilga avtomatik kirasiz!</p>
-                    </div>
+                <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
+                    <p data-i18n="tg_step_title" class="font-bold text-slate-900 dark:text-white text-sm">Telegram orqali tezkor kirish:</p>
+                    <p>1. <span data-i18n="tg_step_1">Pastdagi tugmani bosib <strong>@brightcityuzbot</strong> ga o‘ting va Start bosing.</span></p>
+                    <p>2. <span data-i18n="tg_step_2">Botda kontaktingizni ulashing va ism-familiyangizni kiriting.</span></p>
+                    <p>3. <span data-i18n="tg_step_3">Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!</span></p>
                 </div>
 
-                <!-- Haqiqiy Telegram Botga o'tish tugmasi -->
-                <a href="https://t.me/brightcityuzbot?start=auth_brightcity" target="_blank" rel="noopener noreferrer" class="w-full bg-[#24A1DE] hover:bg-[#1d8ec4] active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-[#24A1DE]/30 flex items-center justify-center gap-2 text-sm transition-all">
-                    <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                    <span>@brightcityuzbot orqali kirish</span>
+                <a href="https://t.me/brightcityuzbot?start=auth_brightcity" target="_blank" rel="noopener noreferrer" class="w-full bg-[#24A1DE] hover:bg-[#1d8ec4] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-[#24A1DE]/30 flex items-center justify-center gap-2 text-sm transition-all">
+                    <span data-i18n="tg_open_bot">@brightcityuzbot orqali kirish</span>
                     <i data-lucide="external-link" class="w-4 h-4"></i>
                 </a>
 
-                <!-- Taqdimot paytida internet/bot o'chiq bo'lsa zaxira kirish -->
-                <div class="pt-2 border-t border-slate-100 text-center">
-                    <button type="button" onclick="shareTelegramContact()" class="text-xs font-semibold text-slate-500 hover:text-emerald-600 transition-colors">
-                        ✨ Zaxira demo kirish (bot ishga tushmagan bo‘lsa)
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+                    <button type="button" onclick="shareTelegramContact()" class="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
+                        ✨ <span data-i18n="tg_demo_login">Demo profil bilan tezkor kirish</span>
                     </button>
                 </div>
             </div>
@@ -444,160 +464,154 @@
     </div>
 
     <!-- ===================================================== -->
-    <!-- MODAL 2: TELEGRAM BOT (@BrightCityBot) ORQALI KIRISH  -->
+    <!-- MODAL 2: YANGI MUAMMO YUBORISH                        -->
     <!-- ===================================================== -->
-    <div id="telegram-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
-            
-            <!-- Telegram App Yuqori Paneli -->
-            <div class="bg-[#24A1DE] text-white px-4 py-3 flex items-center justify-between">
+    <div id="report-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-full bg-white text-[#24A1DE] flex items-center justify-center font-extrabold shadow">
-                        <i data-lucide="bot" class="w-6 h-6"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h3 class="font-bold text-sm">BrightCity Rasmiy Bot</h3>
-                            <span class="bg-white/20 text-[10px] px-1.5 py-0.5 rounded font-semibold">BOT</span>
-                        </div>
-                        <p class="text-[11px] text-blue-100">@BrightCityBot • Avto-ulanish</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1">
-                    <a href="https://t.me/BrightCityBot?start=auth_urganch" target="_blank" rel="noopener noreferrer" class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors">
-                        <span>Botni ochish</span>
-                        <i data-lucide="external-link" class="w-3 h-3"></i>
-                    </a>
-                    <button onclick="closeTelegramModal()" class="text-white/80 hover:text-white p-1">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Telegram Chat Oynasi -->
-            <div id="tg-chat-area" class="bg-[#e6ebee] p-4 space-y-3 min-h-[250px] max-h-[320px] overflow-y-auto flex flex-col justify-end" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px;">
-                <div class="self-end bg-[#effdde] text-slate-800 px-3.5 py-2 rounded-2xl rounded-br-sm shadow-sm max-w-[80%] text-xs">
-                    <div class="font-mono text-[#24A1DE] font-semibold">/start auth_brightcity</div>
-                    <div class="text-[10px] text-slate-400 text-right mt-0.5">Hozir ✓✓</div>
-                </div>
-
-                <div class="self-start bg-white text-slate-800 p-3.5 rounded-2xl rounded-bl-sm shadow-sm max-w-[88%] text-xs leading-relaxed border border-slate-100">
-                    <p class="font-bold text-[#24A1DE] mb-1">Assalomu alaykum! 👋</p>
-                    <p><strong>BrightCity (Mening Obod Shahrim)</strong> tizimiga xush kelibsiz.</p>
-                    <p class="mt-1.5 text-slate-600">Saytga ro‘yxatdan o‘tish va xabarlar holatini kuzatish uchun pastdagi <strong>"📱 Kontaktni ulashish"</strong> tugmasini bosing:</p>
-                </div>
-
-                <div id="tg-dynamic-messages" class="space-y-3 flex flex-col"></div>
-            </div>
-
-            <!-- Pastki Klaviatura Tugmasi -->
-            <div class="bg-slate-100 p-3 border-t border-slate-200">
-                <button id="btn-share-contact" onclick="shareTelegramContact()" class="w-full bg-[#24A1DE] hover:bg-[#1d8ec4] active:scale-[0.99] text-white font-bold py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-sm transition-all">
-                    <i data-lucide="smartphone" class="w-5 h-5"></i>
-                    <span>📱 Kontaktni ulashish (Share Contact)</span>
-                </button>
-                <p class="text-[10px] text-center text-slate-400 mt-2">
-                    Ism, familiya va telefon raqamingiz Telegram orqali avtomatik tasdiqlanadi
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================== -->
-    <!-- MODAL 3: YANGI SHAHAR MUAMMOSINI YUBORISH (REAL GPS)  -->
-    <!-- ===================================================== -->
-    <div id="report-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 my-auto max-h-[92vh] overflow-y-auto">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-                <div class="flex items-center gap-2.5">
-                    <div class="bg-rose-100 text-rose-600 p-2 rounded-xl">
+                    <div class="bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 p-2 rounded-xl">
                         <i data-lucide="camera" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">Shahar muammosini yuborish</h3>
-                        <p class="text-[11px] text-slate-500">Aniq GPS joylashuvingiz bilan mas'ullarga yuboriladi</p>
+                        <h3 data-i18n="modal_report_title" class="font-extrabold text-slate-900 dark:text-white text-base">Muammo yuborish</h3>
+                        <p data-i18n="modal_report_sub" class="text-[11px] text-slate-500 dark:text-slate-400">Aniq GPS joylashuvingiz avtomatik biriktiriladi</p>
                     </div>
                 </div>
-                <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
             <form id="report-form" onsubmit="submitNewIssue(event)" class="space-y-4 mt-4">
-                <!-- Rasm yuklash qismi -->
+                <!-- Rasm yuklash -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="text-xs font-bold text-slate-700">1. Muammo rasmi *</label>
-                        <button type="button" onclick="useDemoPhoto()" class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg flex items-center gap-1">
-                            <i data-lucide="sparkles" class="w-3 h-3"></i>
-                            Demo rasm
+                        <label data-i18n="label_photo" class="text-xs font-bold text-slate-700 dark:text-slate-300">1. Muammo rasmi *</label>
+                        <button type="button" onclick="useDemoPhoto()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-lg">
+                            ✨ <span data-i18n="btn_demo_photo">Haqiqiy demo rasm</span>
                         </button>
                     </div>
-                    
-                    <div onclick="document.getElementById('photo-input').click()" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-3 text-center cursor-pointer bg-slate-50 transition-all">
+                    <div onclick="document.getElementById('photo-input').click()" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-2xl p-3 text-center cursor-pointer bg-slate-50 dark:bg-slate-800/50 transition-all">
                         <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)">
-                        
                         <div id="photo-placeholder" class="py-4">
                             <i data-lucide="image-plus" class="w-7 h-7 text-slate-400 mx-auto mb-1.5"></i>
-                            <p class="text-xs font-semibold text-slate-600">Kameradan rasmga olish yoki tanlash</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">JPG, PNG formatlar qo‘llab-quvvatlanadi</p>
+                            <p data-i18n="photo_upload_hint" class="text-xs font-semibold text-slate-600 dark:text-slate-300">Kameradan olish yoki rasm tanlash</p>
                         </div>
-
-                        <img id="photo-preview" src="" alt="Preview" class="hidden w-full h-40 object-cover rounded-xl">
+                        <img id="photo-preview" src="" alt="Preview" class="hidden w-full h-44 object-cover rounded-xl">
                     </div>
                 </div>
 
-                <!-- HAQIQIY GPS JOYLASHUV PANELI -->
-                <div class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <div id="gps-icon-box" class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
-                                <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <div id="report-gps-status" class="font-bold text-xs text-emerald-400 truncate">Joylashuv aniqlanmoqda...</div>
-                                <div id="report-gps-display" class="text-slate-300 font-mono text-[11px] truncate">GPS tekshirilmoqda...</div>
-                            </div>
+                <!-- GPS -->
+                <div class="bg-slate-900 text-white p-3.5 rounded-2xl flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="locate-fixed" class="w-4 h-4"></i>
                         </div>
-                        <button type="button" onclick="detectRealGPS(true)" class="shrink-0 bg-slate-800 hover:bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-700 flex items-center gap-1 transition-colors">
-                            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-                            <span>Aniq GPS</span>
-                        </button>
+                        <div class="min-w-0">
+                            <div id="report-gps-status" class="font-bold text-xs text-emerald-400 truncate">GPS...</div>
+                            <div id="report-gps-display" class="text-slate-300 font-mono text-[11px] truncate">...</div>
+                        </div>
                     </div>
+                    <button type="button" onclick="detectRealGPS(true)" class="shrink-0 bg-slate-800 hover:bg-blue-600 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-700">
+                        GPS ↻
+                    </button>
                 </div>
 
-                <!-- Muammo turi va Ko'cha nomi -->
+                <!-- Toifa va Manzil -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">2. Muammo toifasi</label>
-                        <select id="report-category" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-emerald-500">
-                            <option value="road|Asfalt chuquri (Yama)">🕳️ Asfalt chuquri (Yo‘l)</option>
-                            <option value="traffic|Nosoz svetofor / Yo‘l belgisi">🚦 Nosoz svetofor / Belgi</option>
-                            <option value="light|Ko‘cha chirog‘i yonmayapti">💡 Ko‘cha yoritish (Chiroq)</option>
-                            <option value="road|Ochiq lyuk (Xavfli)">⚠️ Ochiq lyuk (Xavfli)</option>
-                            <option value="city|Chiqindi / Obodonlashtirish">🌳 Chiqindi / Obodonlashtirish</option>
+                        <label data-i18n="label_category" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">2. Muammo toifasi</label>
+                        <select id="report-category" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                            <option value="road|Asfalt chuquri (Yama)">🕳️ Asfalt chuquri / Yo‘l</option>
+                            <option value="traffic|Nosoz svetofor">🚦 Nosoz svetofor</option>
+                            <option value="light|Ko‘cha chirog‘i yonmayapti">💡 Ko‘cha yoritish</option>
+                            <option value="city|Obodonlashtirish / Lyuk">🌳 Obodonlashtirish / Lyuk</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">3. Manzil / Mo‘ljal *</label>
-                        <input id="report-street" type="text" required placeholder="Ko‘cha nomi yoki mo‘ljal" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:border-emerald-500">
+                        <label data-i18n="label_street" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">3. Manzil / Mo‘ljal *</label>
+                        <input id="report-street" type="text" required placeholder="Al-Xorazmiy ko‘chasi" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
                     </div>
                 </div>
 
                 <!-- Izoh -->
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">4. Qisqacha izoh</label>
-                    <textarea id="report-desc" rows="2" placeholder="Muammo haqida qisqacha yozing..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                    <label data-i18n="label_desc" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">4. Qisqacha izoh</label>
+                    <textarea id="report-desc" rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
 
                 <div class="pt-1 flex items-center justify-end gap-2">
-                    <button type="button" onclick="closeReportModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
-                        Bekor qilish
-                    </button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/30 flex items-center gap-2">
+                    <button type="button" onclick="closeReportModal()" data-i18n="btn_cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor qilish</button>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25 flex items-center gap-2">
                         <i data-lucide="send" class="w-4 h-4"></i>
-                        Yuborish
+                        <span data-i18n="btn_submit">Yuborish</span>
                     </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- MODAL 3: MAS'ULLAR UCHUN ISHNI TAHRIRLASH MODALI      -->
+    <!-- ===================================================== -->
+    <div id="gov-edit-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 p-2 rounded-xl">
+                        <i data-lucide="pencil" class="w-5 h-5"></i>
+                    </div>
+                    <h3 data-i18n="edit_modal_title" class="font-extrabold text-slate-900 dark:text-white text-base">Murojaatni tahrirlash</h3>
+                </div>
+                <button onclick="closeGovEditModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveGovEdit(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="edit-issue-id">
+
+                <div>
+                    <label data-i18n="edit_title_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Muammo sarlavhasi</label>
+                    <input id="edit-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label data-i18n="edit_street_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Manzil</label>
+                    <input id="edit-street" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label data-i18n="edit_status_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ish holati</label>
+                    <select id="edit-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                        <option value="new">🔴 Yangi (Ko‘rib chiqilmoqda)</option>
+                        <option value="progress">🟡 Jarayonda (Brigada ishlamoqda)</option>
+                        <option value="fixed">🟢 Hal qilindi (Ta'mirlandi)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label data-i18n="edit_note_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mas'ul idora izohi / Brigada hisoboti</label>
+                    <textarea id="edit-official-note" rows="2" placeholder="Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
+                </div>
+
+                <div>
+                    <label data-i18n="edit_after_photo_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ta'mirlanganidan keyingi rasm (ixtiyoriy)</label>
+                    <input type="file" id="edit-after-photo-input" accept="image/*" onchange="handleEditAfterPhoto(event)" class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 dark:file:bg-emerald-500/20 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <button type="button" onclick="deleteIssueFromEdit()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span data-i18n="btn_delete">O‘chirish</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeGovEditModal()" data-i18n="btn_cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor</button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25">
+                            <span data-i18n="btn_save">Saqlash</span>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -606,9 +620,9 @@
     <!-- ===================================================== -->
     <!-- MODAL 4: MUAMMO TAFSILOTLARI (BEFORE / AFTER)         -->
     <!-- ===================================================== -->
-    <div id="detail-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div id="detail-modal-content" class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-100 my-auto">
-            <!-- JS orqali dinamik to'ldiriladi -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div id="detail-modal-content" class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
+            <!-- JS orqali to'ldiriladi -->
         </div>
     </div>
 
@@ -617,194 +631,362 @@
 
     <script>
         // ==========================================
-        // 1. ILOVA HOLATI (STATE) VA MA'LUMOTLAR
+        // 1. KO'P TILLILIK (UZ / RU / EN) LUG'ATI
         // ==========================================
+        const i18n = {
+            uz: {
+                brand_subtitle: "Mening Obod Shahrim",
+                nav_home: "Asosiy",
+                nav_map: "Xarita",
+                nav_officials: "Mas'ullar",
+                btn_login: "Kirish",
+                hero_badge: "Xalq va Shahar Xizmatlari Hamkorligi",
+                hero_title: "Shahrimizni birgalikda obod qilamiz",
+                hero_desc: "Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga olib yuboring — aniq GPS bilan mas'ul idoralarga yetkazamiz.",
+                btn_report: "Muammo yuborish",
+                btn_open_map: "Xaritada ko‘rish",
+                stat_total: "Jami murojaatlar",
+                stat_progress: "Jarayonda",
+                stat_fixed: "Hal qilindi",
+                filter_all: "Barchasi",
+                status_new: "Yangi",
+                status_progress: "Jarayonda",
+                status_fixed: "Hal qilindi",
+                cat_all: "Hamma soha",
+                cat_road: "🕳️ Yo‘llar",
+                cat_traffic: "🚦 Svetofor",
+                cat_light: "💡 Yoritish",
+                cat_city: "🌳 Obodonlashtirish",
+                btn_back_list: "Ro‘yxatga qaytish",
+                btn_my_location: "Mening joylashuvim",
+                btn_report_here: "Shu nuqtadan yuborish",
+                gov_login_title: "Mas'ullar Xizmat Portali",
+                gov_login_desc: "Shahar hokimligi, yo‘l va obodonlashtirish idorasi xodimlari uchun yopiq bo‘lim",
+                gov_id_label: "Xodim Logini (ID)",
+                gov_pin_label: "Parol (PIN-kod)",
+                gov_btn_enter: "Xizmat paneliga kirish",
+                gov_demo_fill: "Demo login va parolni avtomatik kiritish (OBOD-01 / 2026)",
+                btn_back_home: "Bosh sahifaga qaytish",
+                agency_badge: "Mas'ullar Ishchi Kabineti",
+                agency_title: "Ishlarni Boshqarish va Tahrirlash",
+                agency_officer: "Mas'ul xodim:",
+                btn_view_site: "Saytni ko‘rish",
+                btn_logout: "Chiqish",
+                agency_table_title: "Murojaatlar ro‘yxati (Ustuvorlik bo‘yicha)",
+                agency_table_sub: "Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va ta'mirlangan rasmni yuklashingiz mumkin",
+                th_issue: "Rasm & Muammo",
+                th_location: "Manzil & Mas'ul izohi",
+                th_votes: "Ovozlar",
+                th_status: "Holat",
+                th_actions: "Tahrirlash / Boshqaruv",
+                tg_step_title: "Telegram orqali tezkor kirish:",
+                tg_step_1: "Pastdagi tugmani bosib @brightcityuzbot ga o‘ting va Start bosing.",
+                tg_step_2: "Botda kontaktingizni ulashing va ism-familiyangizni kiriting.",
+                tg_step_3: "Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!",
+                tg_open_bot: "@brightcityuzbot orqali kirish",
+                tg_demo_login: "Demo profil bilan tezkor kirish",
+                modal_report_title: "Muammo yuborish",
+                modal_report_sub: "Aniq GPS joylashuvingiz avtomatik biriktiriladi",
+                label_photo: "1. Muammo rasmi *",
+                btn_demo_photo: "Haqiqiy demo rasm",
+                photo_upload_hint: "Kameradan olish yoki rasm tanlash",
+                label_category: "2. Muammo toifasi",
+                label_street: "3. Manzil / Mo‘ljal *",
+                label_desc: "4. Qisqacha izoh",
+                btn_cancel: "Bekor qilish",
+                btn_submit: "Yuborish",
+                edit_modal_title: "Murojaatni tahrirlash",
+                edit_title_label: "Muammo sarlavhasi",
+                edit_street_label: "Manzil",
+                edit_status_label: "Ish holati",
+                edit_note_label: "Mas'ul idora izohi / Brigada hisoboti",
+                edit_after_photo_label: "Ta'mirlanganidan keyingi rasm (ixtiyoriy)",
+                btn_delete: "O‘chirish",
+                btn_save: "Saqlash",
+                btn_edit: "Tahrirlash",
+                btn_vote: "Tasdiqlash",
+                btn_voted: "Tasdiqlangan",
+                btn_on_map: "Xaritada",
+                label_before: "OLDIN",
+                label_after: "KEYIN",
+                official_note_prefix: "Mas'ul izohi:",
+                empty_list: "Bu filtr bo‘yicha muammolar topilmadi",
+                empty_first_title: "Hozircha murojaatlar yo‘q",
+                empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring va o‘zgarishni boshlang!"
+            },
+            ru: {
+                brand_subtitle: "Мой Благоустроенный Город",
+                nav_home: "Главная",
+                nav_map: "Карта",
+                nav_officials: "Службы",
+                btn_login: "Войти",
+                hero_badge: "Сотрудничество граждан и городских служб",
+                hero_title: "Сделаем наш город лучше вместе",
+                hero_desc: "Сфотографируйте яму на дороге, сломанный светофор или фонарь — мы передадим точные GPS-координаты ответственным службам.",
+                btn_report: "Сообщить о проблеме",
+                btn_open_map: "Открыть карту",
+                stat_total: "Всего обращений",
+                stat_progress: "В работе",
+                stat_fixed: "Решено",
+                filter_all: "Все",
+                status_new: "Новые",
+                status_progress: "В работе",
+                status_fixed: "Решено",
+                cat_all: "Все сферы",
+                cat_road: "🕳️ Дороги",
+                cat_traffic: "🚦 Светофоры",
+                cat_light: "💡 Освещение",
+                cat_city: "🌳 Благоустройство",
+                btn_back_list: "Вернуться к списку",
+                btn_my_location: "Моё местоположение",
+                btn_report_here: "Отправить с этой точки",
+                gov_login_title: "Портал Городских Служб",
+                gov_login_desc: "Закрытый раздел для сотрудников хокимията, дорожных и коммунальных служб",
+                gov_id_label: "Логин сотрудника (ID)",
+                gov_pin_label: "Пароль (PIN-код)",
+                gov_btn_enter: "Войти в панель",
+                gov_demo_fill: "Автозаполнение демо-доступа (OBOD-01 / 2026)",
+                btn_back_home: "На главную страницу",
+                agency_badge: "Рабочий кабинет службы",
+                agency_title: "Управление и редактирование работ",
+                agency_officer: "Ответственный:",
+                btn_view_site: "На сайт",
+                btn_logout: "Выйти",
+                agency_table_title: "Список обращений (по приоритету)",
+                agency_table_sub: "Вы можете редактировать обращения, менять статус, добавлять отчёт бригады и фото после ремонта",
+                th_issue: "Фото и проблема",
+                th_location: "Адрес и комментарий службы",
+                th_votes: "Голоса",
+                th_status: "Статус",
+                th_actions: "Редактирование",
+                tg_step_title: "Быстрый вход через Telegram:",
+                tg_step_1: "Нажмите кнопку ниже, перейдите в @brightcityuzbot и нажмите Start.",
+                tg_step_2: "Поделитесь контактом и введите ваше имя и фамилию.",
+                tg_step_3: "Нажмите кнопку входа от бота — вы автоматически войдёте на сайт!",
+                tg_open_bot: "Войти через @brightcityuzbot",
+                tg_demo_login: "Быстрый демо-вход",
+                modal_report_title: "Сообщить о проблеме",
+                modal_report_sub: "Точные GPS-координаты определяются автоматически",
+                label_photo: "1. Фото проблемы *",
+                btn_demo_photo: "Реальное демо-фото",
+                photo_upload_hint: "Сделать фото или выбрать из галереи",
+                label_category: "2. Категория",
+                label_street: "3. Адрес / Ориентир *",
+                label_desc: "4. Краткое описание",
+                btn_cancel: "Отмена",
+                btn_submit: "Отправить",
+                edit_modal_title: "Редактировать обращение",
+                edit_title_label: "Заголовок проблемы",
+                edit_street_label: "Адрес",
+                edit_status_label: "Статус работы",
+                edit_note_label: "Комментарий службы / Отчёт бригады",
+                edit_after_photo_label: "Фото после ремонта (необязательно)",
+                btn_delete: "Удалить",
+                btn_save: "Сохранить",
+                btn_edit: "Изменить",
+                btn_vote: "Подтвердить",
+                btn_voted: "Подтверждено",
+                btn_on_map: "На карте",
+                label_before: "ДО",
+                label_after: "ПОСЛЕ",
+                official_note_prefix: "Ответ службы:",
+                empty_list: "По этому фильтру обращений не найдено",
+                empty_first_title: "Обращений пока нет",
+                empty_first_desc: "Сфотографируйте первую проблему в городе и отправьте её на карту!"
+            },
+            en: {
+                brand_subtitle: "My Smart & Clean City",
+                nav_home: "Home",
+                nav_map: "Map",
+                nav_officials: "Officials",
+                btn_login: "Sign In",
+                hero_badge: "Citizens & City Services Partnership",
+                hero_title: "Building a brighter city together",
+                hero_desc: "Snap a photo of a pothole, broken traffic light, or dark street — we send exact GPS coordinates directly to city officials.",
+                btn_report: "Report Issue",
+                btn_open_map: "View Map",
+                stat_total: "Total Reports",
+                stat_progress: "In Progress",
+                stat_fixed: "Resolved",
+                filter_all: "All",
+                status_new: "New",
+                status_progress: "In Progress",
+                status_fixed: "Resolved",
+                cat_all: "All Categories",
+                cat_road: "🕳️ Roads",
+                cat_traffic: "🚦 Traffic Lights",
+                cat_light: "💡 Streetlights",
+                cat_city: "🌳 City Care",
+                btn_back_list: "Back to Feed",
+                btn_my_location: "My Location",
+                btn_report_here: "Report at this pin",
+                gov_login_title: "City Officials Portal",
+                gov_login_desc: "Restricted dashboard for road authority and municipal maintenance officers",
+                gov_id_label: "Officer ID",
+                gov_pin_label: "Password (PIN)",
+                gov_btn_enter: "Sign in to Dashboard",
+                gov_demo_fill: "Auto-fill demo credentials (OBOD-01 / 2026)",
+                btn_back_home: "Back to Home",
+                agency_badge: "Officials Control Center",
+                agency_title: "Manage & Edit City Works",
+                agency_officer: "Officer:",
+                btn_view_site: "Public View",
+                btn_logout: "Log Out",
+                agency_table_title: "Priority Issue Queue",
+                agency_table_sub: "Edit details, update repair status, add official crew notes, or upload completion photos",
+                th_issue: "Photo & Issue",
+                th_location: "Address & Official Note",
+                th_votes: "Votes",
+                th_status: "Status",
+                th_actions: "Edit / Actions",
+                tg_step_title: "Quick sign-in via Telegram:",
+                tg_step_1: "Tap the button below to open @brightcityuzbot and press Start.",
+                tg_step_2: "Share your contact and enter your full name inside the bot.",
+                tg_step_3: "Click the login link from the bot to sign in automatically!",
+                tg_open_bot: "Continue with @brightcityuzbot",
+                tg_demo_login: "Quick demo sign-in",
+                modal_report_title: "Report a City Issue",
+                modal_report_sub: "High-accuracy GPS location is attached automatically",
+                label_photo: "1. Issue Photo *",
+                btn_demo_photo: "Use real demo photo",
+                photo_upload_hint: "Take a photo or choose from gallery",
+                label_category: "2. Category",
+                label_street: "3. Street / Landmark *",
+                label_desc: "4. Short Description",
+                btn_cancel: "Cancel",
+                btn_submit: "Submit",
+                edit_modal_title: "Edit Issue Record",
+                edit_title_label: "Issue Title",
+                edit_street_label: "Street Address",
+                edit_status_label: "Work Status",
+                edit_note_label: "Official Crew Note / Progress Update",
+                edit_after_photo_label: "After-Repair Photo (optional)",
+                btn_delete: "Delete",
+                btn_save: "Save Changes",
+                btn_edit: "Edit",
+                btn_vote: "Upvote",
+                btn_voted: "Upvoted",
+                btn_on_map: "On Map",
+                label_before: "BEFORE",
+                label_after: "AFTER",
+                official_note_prefix: "Official note:",
+                empty_list: "No issues found for this filter",
+                empty_first_title: "No reports yet",
+                empty_first_desc: "Be the first to snap a photo and report a city issue!"
+            }
+        };
+
+        // ==========================================
+        // 2. TEKSHIRILGAN HAQIQIY FOTOSURATLAR (WIKIMEDIA COMMONS)
+        // ==========================================
+        const REAL_PHOTOS = {
+            // Haqiqiy asfalt chuquri (yama)
+            pothole1: "https://commons.wikimedia.org/wiki/Special:FilePath/Pothole_in_an_asphalt_pavement.jpg?width=800",
+            // Haqiqiy nosoz / ta'mirlanayotgan svetofor
+            traffic: "https://commons.wikimedia.org/wiki/Special:FilePath/Fixing_traffic_lights_damaged_by_the_2011_flood.jpg?width=800",
+            // Haqiqiy yo'l cheti shikastlangan asfalt teshigi
+            roadWork: "https://commons.wikimedia.org/wiki/Special:FilePath/Hole_in_the_asphalt.jpg?width=800",
+            // Haqiqiy tungi ko'cha chirog'i ustuni (fonar)
+            nightLight: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamp_post_at_night.jpeg?width=800",
+            // Haqiqiy yorilgan va cho'kkan asfalt
+            crackedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/Worn_cracked_asphalt_pavement.jpg?width=800",
+            // Haqiqiy yangi tekis yotqizilgan asfalt
+            fixedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/New_pedestrian_way_in_Otaniemi.jpg?width=800"
+        };
+
+        const FALLBACK_IMG = "https://placehold.co/800x500/0f172a/10b981?text=BrightCity+Photo";
+
+        // ==========================================
+        // 3. ILOVA HOLATI (STATE)
+        // ==========================================
+        let currentLang = localStorage.getItem('brightcity_lang') || 'uz';
         let currentUser = null;
         let isGovLoggedIn = false;
-        let currentView = 'feed'; // 'feed', 'map', 'agency'
+        let currentView = 'feed'; // 'feed', 'map', 'gov-login', 'agency'
         let currentFilter = 'all';
         let currentCategoryFilter = 'all';
 
-        // Koordinatalar: Haqiqiy GPS olinganda yangilanadi
         let selectedCoords = { lat: 41.5504, lng: 60.6317, isRealGPS: false, accuracy: null };
         let currentPhotoDataUrl = '';
+        let editAfterPhotoDataUrl = '';
 
-        // Realistik demo rasmlar yaratish (tashqi rasm yuklanmay qolmasligi uchun)
-        function generateCityImage(type, label) {
-            const canvas = document.createElement('canvas');
-            canvas.width = 600;
-            canvas.height = 360;
-            const ctx = canvas.getContext('2d');
-
-            if (type === 'broken') {
-                ctx.fillStyle = '#334155';
-                ctx.fillRect(0, 0, 600, 360);
-                for (let i = 0; i < 1400; i++) {
-                    ctx.fillStyle = Math.random() > 0.5 ? '#475569' : '#1e293b';
-                    ctx.fillRect(Math.random() * 600, Math.random() * 360, 3, 3);
-                }
-                ctx.fillStyle = '#eab308';
-                ctx.fillRect(0, 45, 600, 14);
-                ctx.beginPath();
-                ctx.ellipse(300, 195, 140, 70, 0.1, 0, Math.PI * 2);
-                ctx.fillStyle = '#0f172a';
-                ctx.fill();
-                ctx.lineWidth = 7;
-                ctx.strokeStyle = '#64748b';
-                ctx.stroke();
-                ctx.fillStyle = 'rgba(225, 29, 72, 0.92)';
-                ctx.fillRect(20, 295, 340, 42);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.fillText('⚠️ ' + label, 35, 321);
-            } else if (type === 'traffic') {
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(0, 0, 600, 360);
-                // Svetofor ustuni
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(288, 180, 24, 180);
-                // Svetofor korpusi
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(255, 40, 90, 185);
-                ctx.strokeStyle = '#64748b';
-                ctx.lineWidth = 4;
-                ctx.strokeRect(255, 40, 90, 185);
-                // Chiroqlar (qizil va sariq o'chgan/nosoz)
-                [80, 132, 184].forEach((y, idx) => {
-                    ctx.beginPath();
-                    ctx.arc(300, y, 20, 0, Math.PI * 2);
-                    ctx.fillStyle = idx === 1 ? '#f59e0b' : '#334155';
-                    ctx.fill();
-                });
-                ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
-                ctx.fillRect(20, 295, 340, 42);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.fillText('🚦 ' + label, 35, 321);
-            } else if (type === 'light') {
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(0, 0, 600, 360);
-                ctx.fillStyle = '#334155';
-                ctx.fillRect(292, 90, 16, 270);
-                ctx.fillRect(292, 90, 90, 12);
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(355, 95, 45, 18);
-                ctx.fillStyle = 'rgba(59, 130, 246, 0.9)';
-                ctx.fillRect(20, 295, 340, 42);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.fillText('💡 ' + label, 35, 321);
-            } else {
-                // Ta'mirlangan holat
-                ctx.fillStyle = '#1e293b';
-                ctx.fillRect(0, 0, 600, 360);
-                for (let i = 0; i < 1000; i++) {
-                    ctx.fillStyle = '#334155';
-                    ctx.fillRect(Math.random() * 600, Math.random() * 360, 2, 2);
-                }
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(140, 115, 320, 165);
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(0, 45, 600, 14);
-                ctx.fillStyle = 'rgba(16, 185, 129, 0.95)';
-                ctx.fillRect(20, 295, 350, 42);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 15px Inter, sans-serif';
-                ctx.fillText('✅ ' + label, 35, 321);
-            }
-            return canvas.toDataURL('image/jpeg', 0.85);
+        // Murojaatlar bazasi (boshlanishida 0 ta; qo'shilgan murojaatlar brauzer xotirasida saqlanadi)
+        let cityIssues = [];
+        try {
+            const savedIssues = localStorage.getItem('brightcity_issues');
+            if (savedIssues) cityIssues = JSON.parse(savedIssues);
+        } catch (e) {
+            cityIssues = [];
         }
 
-        const DEMO_BROKEN_IMG = generateCityImage('broken', 'BrightCity • GPS tasdiqlangan');
-        const DEMO_FIXED_IMG = generateCityImage('fixed', 'Mas’ul idora tomonidan hal qilindi');
-
-        // Shahar muammolari bazasi (Yo'l, Svetofor, Yoritish, Obodonlashtirish)
-        let cityIssues = [
-            {
-                id: 101,
-                category: 'road',
-                title: "Asfalt chuquri (Yama)",
-                street: "Al-Xorazmiy ko‘chasi, Markaziy bank yonida",
-                description: "Katta chuqur paydo bo‘lgan, yomg‘irda suv to‘lib haydovchilarga ko‘rinmay qolmoqda.",
-                lat: 41.5535,
-                lng: 60.6318,
-                status: "new",
-                votes: 47,
-                votedByMe: false,
-                reporter: "@azamat_urganch",
-                timestamp: "01.12.2026, 09:15",
-                beforeImg: generateCityImage('broken', 'Al-Xorazmiy ko‘chasi • Chuqur'),
-                afterImg: null
-            },
-            {
-                id: 102,
-                category: 'traffic',
-                title: "Nosoz svetofor",
-                street: "Islom Karimov va Yoshlik chorrahasi",
-                description: "Svetoforning yashil va qizil chiroqlari yonmayapti, faqat sariq chiroq miltillab turibdi. Tirbandlik yuzaga kelmoqda.",
-                lat: 41.5582,
-                lng: 60.6245,
-                status: "progress",
-                votes: 68,
-                votedByMe: true,
-                reporter: "@dilshod_xorazm",
-                timestamp: "30.11.2026, 17:40",
-                beforeImg: generateCityImage('traffic', 'Chorraha svetofori nosoz'),
-                afterImg: null
-            },
-            {
-                id: 103,
-                category: 'road',
-                title: "Asfalt cho‘kishi / Yoriq",
-                street: "Tinchlik ko‘chasi, 14-maktab oldi",
-                description: "Maktab oldidagi piyodalar o‘tish joyida asfalt cho‘kib ketgan edi. To‘liq ta'mirlandi!",
-                lat: 41.5468,
-                lng: 60.6390,
-                status: "fixed",
-                votes: 89,
-                votedByMe: false,
-                reporter: "@malika_teacher",
-                timestamp: "28.11.2026, 11:20",
-                fixedTimestamp: "01.12.2026, 12:10",
-                beforeImg: generateCityImage('broken', 'Tinchlik ko‘chasi • Oldingi holat'),
-                afterImg: DEMO_FIXED_IMG
-            },
-            {
-                id: 104,
-                category: 'light',
-                title: "Ko‘cha chiroqlari yonmayapti",
-                street: "Pahlavon Mahmud ko‘chasi, 3-bekat",
-                description: "Kechqurun 5 ta tungi yoritish ustuni yonmayapti, piyodalar uchun qorong‘u va xavfli.",
-                lat: 41.5560,
-                lng: 60.6425,
-                status: "new",
-                votes: 34,
-                votedByMe: false,
-                reporter: "@jasur_99",
-                timestamp: "01.12.2026, 15:10",
-                beforeImg: generateCityImage('light', 'Tungi yoritish nosozligi'),
-                afterImg: null
-            },
-            {
-                id: 105,
-                category: 'city',
-                title: "Ochiq lyuk (Xavfli hudud)",
-                street: "Gurlan ko‘chasi, Sport majmuasi oldi",
-                description: "Piyodalar yo‘lagi chetidagi quduq qopqog‘i singan. Bolalar uchun xavfli!",
-                lat: 41.5495,
-                lng: 60.6210,
-                status: "new",
-                votes: 52,
-                votedByMe: false,
-                reporter: "@sardor_taxi",
-                timestamp: "01.12.2026, 13:05",
-                beforeImg: generateCityImage('broken', 'Gurlan ko‘chasi • Ochiq lyuk'),
-                afterImg: null
+        function saveIssuesToStorage() {
+            try {
+                localStorage.setItem('brightcity_issues', JSON.stringify(cityIssues));
+            } catch (e) {
+                console.warn('LocalStorage saqlashda xatolik:', e);
             }
-        ];
+        }
+
+        // Matnni joriy tilga moslab olish yordamchisi
+        function t(key) {
+            return (i18n[currentLang] && i18n[currentLang][key]) || i18n.uz[key] || key;
+        }
+
+        function getLocalizedText(field) {
+            if (typeof field === 'string') return field;
+            return field[currentLang] || field.uz || '';
+        }
 
         // ==========================================
-        // 2. XARITA (LEAFLET) VA REAL GPS FUNKSIYALARI
+        // 4. TUN / KUN REJIMI (DARK MODE) VA TIL
+        // ==========================================
+        function initTheme() {
+            const saved = localStorage.getItem('brightcity_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('brightcity_theme', isDark ? 'dark' : 'light');
+            lucide.createIcons();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('brightcity_lang', lang);
+
+            // Til tugmalari holatini yangilash
+            ['uz', 'ru', 'en'].forEach(l => {
+                const btn = document.getElementById('lang-' + l);
+                if (!btn) return;
+                if (l === lang) {
+                    btn.className = "px-2 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm transition-all";
+                } else {
+                    btn.className = "px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
+                }
+            });
+
+            // Barcha data-i18n elementlarni tarjima qilish
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.textContent = i18n[lang][key];
+                }
+            });
+
+            // Filtr tugmalari matnini yangilash
+            updateFilterButtonsUI();
+            updateCategoryButtonsUI();
+            renderAll();
+        }
+
+        // ==========================================
+        // 5. XARITA (LEAFLET) VA REAL GPS
         // ==========================================
         let map = null;
         let markersLayer = null;
@@ -820,33 +1002,32 @@
             map = L.map('map', { zoomControl: false }).setView([selectedCoords.lat, selectedCoords.lng], 14);
             L.control.zoom({ position: 'topright' }).addTo(map);
 
-            const googleStreets = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=uz', {
+            const googleStreets = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=' + currentLang, {
                 subdomains: ['0', '1', '2', '3'],
                 maxZoom: 20,
-                attribution: '&copy; BrightCity Xarita'
+                attribution: '&copy; BrightCity'
             });
 
-            const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=uz', {
+            const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=' + currentLang, {
                 subdomains: ['0', '1', '2', '3'],
                 maxZoom: 20,
-                attribution: '&copy; BrightCity Sun\'iy yo\'ldosh'
+                attribution: '&copy; BrightCity Satellite'
             });
 
             const esriStreets = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 19,
-                attribution: '&copy; Esri | BrightCity'
+                attribution: '&copy; Esri'
             });
 
             googleStreets.addTo(map);
             L.control.layers({
-                "🗺️ Ko‘chalar": googleStreets,
-                "🛰️ Sun'iy yo‘ldosh": googleHybrid,
+                "🗺️ Streets": googleStreets,
+                "🛰️ Satellite": googleHybrid,
                 "🌍 ArcGIS": esriStreets
             }, null, { position: 'topright' }).addTo(map);
 
             markersLayer = L.layerGroup().addTo(map);
 
-            // Xaritadan qo'lda nuqta tanlash
             map.on('click', function(e) {
                 selectedCoords = {
                     lat: parseFloat(e.latlng.lat.toFixed(6)),
@@ -854,10 +1035,9 @@
                     isRealGPS: false,
                     accuracy: null
                 };
-
                 placeTempPin(selectedCoords.lat, selectedCoords.lng);
                 document.getElementById('map-pin-action').classList.remove('hidden');
-                showToast(`📍 Nuqta belgilandi: ${selectedCoords.lat}, ${selectedCoords.lng}`, 'info');
+                showToast(`📍 ${selectedCoords.lat}, ${selectedCoords.lng}`, 'info');
             });
 
             renderMapMarkers(getFilteredIssues());
@@ -866,31 +1046,27 @@
         function placeTempPin(lat, lng) {
             if (!map) return;
             if (tempPinMarker) map.removeLayer(tempPinMarker);
-
             const tempIcon = L.divIcon({
                 className: '',
-                html: `<div class="w-8 h-8 bg-rose-600 text-white rounded-full border-4 border-white shadow-xl flex items-center justify-center animate-bounce">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                       </div>`,
+                html: `<div class="w-8 h-8 bg-rose-600 text-white rounded-full border-4 border-white shadow-xl flex items-center justify-center animate-bounce">+</div>`,
                 iconSize: [32, 32],
                 iconAnchor: [16, 16]
             });
             tempPinMarker = L.marker([lat, lng], { icon: tempIcon }).addTo(map);
         }
 
-        // Haqiqiy qurilma GPS joylashuvini olish (Yuqori aniqlikda)
         function detectRealGPS(showFeedback = false) {
             const statusEl = document.getElementById('report-gps-status');
             const displayEl = document.getElementById('report-gps-display');
 
             if (!navigator.geolocation) {
-                if (statusEl) statusEl.textContent = "Brauzer GPS ni qo‘llab-quvvatlamaydi";
-                if (displayEl) displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng} (Standart)`;
+                if (statusEl) statusEl.textContent = "GPS unavailable";
+                if (displayEl) displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
                 return;
             }
 
             if (statusEl) {
-                statusEl.textContent = "⏳ Aniq GPS joylashuvingiz aniqlanmoqda...";
+                statusEl.textContent = "⏳ GPS...";
                 statusEl.className = "font-bold text-xs text-amber-400 truncate";
             }
 
@@ -903,23 +1079,18 @@
                     selectedCoords = { lat, lng, isRealGPS: true, accuracy: acc };
 
                     if (statusEl) {
-                        statusEl.textContent = `✅ Aniq joylashuvingiz topildi (±${acc} m)`;
+                        statusEl.textContent = `✅ GPS (±${acc} m)`;
                         statusEl.className = "font-bold text-xs text-emerald-400 truncate";
                     }
                     if (displayEl) {
                         displayEl.textContent = `${lat}, ${lng} • ${getCurrentFormattedTime()}`;
                     }
 
-                    // Xarita ochiq bo'lsa, foydalanuvchi nuqtasini ko'rsatish
                     updateUserMarkerOnMap(lat, lng);
+                    if (showFeedback) showToast(`📍 GPS: ±${acc}m`, 'info');
 
-                    if (showFeedback) {
-                        showToast(`📍 Sizning aniq joylashuvingiz aniqlandi (±${acc} metr)`, 'info');
-                    }
-
-                    // Ko'cha nomini avtomatik aniqlash (Reverse Geocoding)
                     try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=uz`);
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=${currentLang}`);
                         if (res.ok) {
                             const data = await res.json();
                             const streetInput = document.getElementById('report-street');
@@ -929,54 +1100,35 @@
                                 if (road) streetInput.value = `${road}${house}`;
                             }
                         }
-                    } catch (err) {
-                        // Offline yoki cheklangan tarmoqda jim o'tib ketadi
-                    }
+                    } catch (err) {}
                 },
-                (error) => {
-                    let msg = "GPS ruxsati berilmadi (Xaritadan tanlashingiz mumkin)";
-                    if (error.code === error.TIMEOUT) msg = "GPS signali sekin (Qayta urinib ko‘ring)";
+                () => {
                     if (statusEl) {
-                        statusEl.textContent = "⚠️ " + msg;
+                        statusEl.textContent = "⚠️ GPS (Standart)";
                         statusEl.className = "font-bold text-xs text-amber-400 truncate";
                     }
                     if (displayEl) {
-                        displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng} • ${getCurrentFormattedTime()}`;
-                    }
-                    if (showFeedback) {
-                        showToast("⚠️ GPS ruxsatini yoqing yoki xaritadan nuqta belgilang.", "warning");
+                        displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
                     }
                 },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                }
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
         function updateUserMarkerOnMap(lat, lng) {
             if (!map) return;
             if (userLocationMarker) map.removeLayer(userLocationMarker);
-
             const myLocIcon = L.divIcon({
                 className: '',
                 html: `<div class="w-5 h-5 bg-blue-600 rounded-full border-3 border-white pulse-blue shadow-lg"></div>`,
                 iconSize: [20, 20],
                 iconAnchor: [10, 10]
             });
-
-            userLocationMarker = L.marker([lat, lng], { icon: myLocIcon })
-                .bindPopup("<strong>Siz shu yerdasiz 📍</strong>")
-                .addTo(map);
+            userLocationMarker = L.marker([lat, lng], { icon: myLocIcon }).addTo(map);
         }
 
         function locateMeOnMap() {
-            if (!navigator.geolocation) {
-                showToast("Qurilmangiz GPS ni qo‘llab-quvvatlamaydi", "warning");
-                return;
-            }
-            showToast("📡 Sizning aniq joylashuvingiz aniqlanmoqda...", "info");
+            if (!navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
                     const lat = parseFloat(pos.coords.latitude.toFixed(6));
@@ -985,96 +1137,66 @@
                     updateUserMarkerOnMap(lat, lng);
                     map.flyTo([lat, lng], 16);
                     document.getElementById('map-pin-action').classList.remove('hidden');
-                    showToast(`✅ Sizning joylashuvingiz topildi!`, "info");
+                    showToast(`✅ GPS: ${lat}, ${lng}`, "info");
                 },
-                () => {
-                    showToast("⚠️ Brauzerda joylashuv (Location) ruxsatini yoqing.", "warning");
-                },
+                () => showToast("⚠️ GPS ruxsatini yoqing", "warning"),
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
         // ==========================================
-        // 3. EKRANLARNI ALMASHTIRISH (FEED / XARITA / MAS'ULLAR)
+        // 6. SAHIFALARNI ALMASHTIRISH (SPA ROUTING)
         // ==========================================
+        function hideAllPages() {
+            ['citizen-feed-view', 'map-fullscreen-view', 'gov-login-page', 'agency-view'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
         function showCitizenFeed() {
             currentView = 'feed';
+            hideAllPages();
             document.getElementById('citizen-feed-view').classList.remove('hidden');
-            document.getElementById('map-fullscreen-view').classList.add('hidden');
-            document.getElementById('agency-view').classList.add('hidden');
-
             updateNavigationHighlights();
             renderAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function openMapView() {
             currentView = 'map';
-            document.getElementById('citizen-feed-view').classList.add('hidden');
+            hideAllPages();
             document.getElementById('map-fullscreen-view').classList.remove('hidden');
-            document.getElementById('agency-view').classList.add('hidden');
-
             initMapIfNeeded();
             updateNavigationHighlights();
             renderMapMarkers(getFilteredIssues());
         }
 
         function toggleMapView() {
-            if (currentView === 'map') {
-                showCitizenFeed();
-            } else {
-                openMapView();
-            }
+            if (currentView === 'map') showCitizenFeed();
+            else openMapView();
         }
 
-        function updateNavigationHighlights() {
-            const desktopMapBtn = document.getElementById('btn-toggle-map-desktop');
-            if (desktopMapBtn) {
-                if (currentView === 'map') {
-                    desktopMapBtn.innerHTML = `<i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i><span>Ro‘yxatga qaytish</span>`;
-                } else {
-                    desktopMapBtn.innerHTML = `<i data-lucide="map" class="w-4 h-4 text-emerald-400"></i><span>Xaritada ko‘rish</span>`;
-                }
-            }
-
-            // Mobil pastki menyu ranglari
-            const mobFeed = document.getElementById('mob-nav-feed');
-            const mobMap = document.getElementById('mob-nav-map');
-            const mobGov = document.getElementById('mob-nav-gov');
-
-            [mobFeed, mobMap, mobGov].forEach(el => {
-                if (!el) return;
-                el.classList.remove('text-emerald-600', 'font-bold');
-                el.classList.add('text-slate-500', 'font-semibold');
-            });
-
-            const activeMob = currentView === 'map' ? mobMap : (currentView === 'agency' ? mobGov : mobFeed);
-            if (activeMob) {
-                activeMob.classList.remove('text-slate-500', 'font-semibold');
-                activeMob.classList.add('text-emerald-600', 'font-bold');
-            }
-
-            lucide.createIcons();
-        }
-
-        // ==========================================
-        // 4. MAS'UL DAVLAT XODIMLARI KIRISH TIZIMI
-        // ==========================================
-        function handleGovAccessClick() {
+        // Mas'ullar tugmasi bosilganda: alohida Login sahifasiga yoki to'g'ri Ishchi Kabinetga o'tish
+        function openGovSection() {
             if (isGovLoggedIn) {
                 openAgencyPanel();
             } else {
+                currentView = 'gov-login';
+                hideAllPages();
                 document.getElementById('gov-login-error').classList.add('hidden');
-                const modal = document.getElementById('gov-login-modal');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                lucide.createIcons();
+                document.getElementById('gov-login-page').classList.remove('hidden');
+                updateNavigationHighlights();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
-        function closeGovLoginModal() {
-            const modal = document.getElementById('gov-login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        function openAgencyPanel() {
+            currentView = 'agency';
+            hideAllPages();
+            document.getElementById('agency-view').classList.remove('hidden');
+            updateNavigationHighlights();
+            renderAgencyDashboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function fillDemoGovCredentials() {
@@ -1089,37 +1211,38 @@
 
             if ((idVal === 'OBOD-01' || idVal === 'ADMIN') && pinVal === '2026') {
                 isGovLoggedIn = true;
-                closeGovLoginModal();
                 openAgencyPanel();
-                showToast("🛡️ Xizmat paneliga muvaffaqiyatli kirdingiz!", "info");
+                showToast("🛡️ Xizmat portaliga xush kelibsiz!", "info");
             } else {
                 document.getElementById('gov-login-error').classList.remove('hidden');
             }
         }
 
-        function openAgencyPanel() {
-            currentView = 'agency';
-            document.getElementById('citizen-feed-view').classList.add('hidden');
-            document.getElementById('map-fullscreen-view').classList.add('hidden');
-            document.getElementById('agency-view').classList.remove('hidden');
-
-            const govBtnText = document.getElementById('gov-btn-text');
-            if (govBtnText) govBtnText.textContent = "Xizmat Paneli";
-
-            updateNavigationHighlights();
-            renderAgencyDashboard();
-        }
-
         function logoutGovOfficial() {
             isGovLoggedIn = false;
-            const govBtnText = document.getElementById('gov-btn-text');
-            if (govBtnText) govBtnText.textContent = "Mas'ullar";
             showCitizenFeed();
-            showToast("Xizmat panelidan chiqildi", "info");
+            showToast("Paneldan chiqildi", "info");
+        }
+
+        function updateNavigationHighlights() {
+            const mobFeed = document.getElementById('mob-nav-feed');
+            const mobMap = document.getElementById('mob-nav-map');
+            const mobGov = document.getElementById('mob-nav-gov');
+
+            [mobFeed, mobMap, mobGov].forEach(el => {
+                if (!el) return;
+                el.className = "flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold text-slate-500 dark:text-slate-400";
+            });
+
+            const activeEl = currentView === 'map' ? mobMap : ((currentView === 'agency' || currentView === 'gov-login') ? mobGov : mobFeed);
+            if (activeEl) {
+                activeEl.className = "flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400";
+            }
+            lucide.createIcons();
         }
 
         // ==========================================
-        // 5. RENDER FUNKSIYALARI (RO'YXAT, XARITA, ADMIN)
+        // 7. RENDER FUNKSIYALARI
         // ==========================================
         function getFilteredIssues() {
             return cityIssues.filter(issue => {
@@ -1131,24 +1254,20 @@
 
         function getStatusBadge(status) {
             if (status === 'new') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Yangi</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_new')}</span>`;
             } else if (status === 'progress') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Jarayonda</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_progress')}</span>`;
             } else {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Hal qilindi</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_fixed')}</span>`;
             }
         }
 
         function renderAll() {
             const filtered = getFilteredIssues();
 
-            // Hero statistikasini yangilash
-            const totalEl = document.getElementById('feed-stat-total');
-            const progEl = document.getElementById('feed-stat-progress');
-            const fixedEl = document.getElementById('feed-stat-fixed');
-            if (totalEl) totalEl.textContent = cityIssues.length;
-            if (progEl) progEl.textContent = cityIssues.filter(i => i.status === 'progress').length;
-            if (fixedEl) fixedEl.textContent = cityIssues.filter(i => i.status === 'fixed').length;
+            document.getElementById('feed-stat-total').textContent = cityIssues.length;
+            document.getElementById('feed-stat-progress').textContent = cityIssues.filter(i => i.status === 'progress').length;
+            document.getElementById('feed-stat-fixed').textContent = cityIssues.filter(i => i.status === 'fixed').length;
 
             renderIssuesGrid(filtered);
             if (map && markersLayer) renderMapMarkers(filtered);
@@ -1160,57 +1279,84 @@
             const grid = document.getElementById('issues-grid');
             if (!grid) return;
 
-            if (issues.length === 0) {
+            if (cityIssues.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white border border-slate-200 rounded-3xl py-14 px-4 text-center text-slate-400">
-                        <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
-                        <p class="text-sm font-bold text-slate-600">Bu filtr bo‘yicha muammolar topilmadi</p>
-                        <p class="text-xs mt-1">Boshqa toifani tanlang yoki yangi murojaat yuboring</p>
+                    <div class="col-span-full bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-3xl py-16 px-4 text-center">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                            <i data-lucide="camera" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-base font-extrabold text-slate-800 dark:text-white">${t('empty_first_title')}</p>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">${t('empty_first_desc')}</p>
+                        <button onclick="openReportModal()" class="mt-5 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-95">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>${t('btn_report')}</span>
+                        </button>
                     </div>
                 `;
                 return;
             }
 
-            grid.innerHTML = issues.map(issue => `
-                <article onclick="openDetailModal(${issue.id})" class="group bg-white hover:border-emerald-400 border border-slate-200/90 rounded-3xl overflow-hidden cursor-pointer transition-all shadow-sm hover:shadow-xl flex flex-col">
-                    <div class="relative h-44 bg-slate-100 overflow-hidden">
-                        <img src="${issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg}" alt="${issue.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+            if (issues.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl py-14 px-4 text-center text-slate-400">
+                        <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                        <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${t('empty_list')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = issues.map(issue => {
+                const title = getLocalizedText(issue.title);
+                const desc = getLocalizedText(issue.description);
+                const imgSrc = issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg;
+
+                return `
+                <article onclick="openDetailModal(${issue.id})" class="group bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden cursor-pointer transition-all shadow-sm hover:shadow-xl flex flex-col">
+                    <div class="relative h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
                         <div class="absolute top-3 left-3">
                             ${getStatusBadge(issue.status)}
                         </div>
-                        <button onclick="event.stopPropagation(); viewIssueOnMap(${issue.id})" title="Xaritada ko‘rish" class="absolute top-3 right-3 bg-slate-900/75 hover:bg-emerald-600 text-white p-2 rounded-xl backdrop-blur-sm transition-colors">
+                        <button onclick="event.stopPropagation(); viewIssueOnMap(${issue.id})" title="${t('btn_on_map')}" class="absolute top-3 right-3 bg-slate-900/70 hover:bg-emerald-600 text-white p-2 rounded-xl backdrop-blur-md transition-colors">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
 
-                    <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                         <div>
-                            <h3 class="font-extrabold text-slate-800 text-base leading-snug group-hover:text-emerald-600 transition-colors">
-                                ${issue.title}
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                                ${title}
                             </h3>
-                            <p class="text-xs font-medium text-slate-500 mt-1 flex items-center gap-1">
-                                <i data-lucide="navigation" class="w-3 h-3 shrink-0 text-emerald-500"></i>
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5 flex items-center gap-1">
+                                <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0 text-emerald-500"></i>
                                 <span class="truncate">${issue.street}</span>
                             </p>
-                            <p class="text-xs text-slate-600 mt-2 line-clamp-2 leading-relaxed">
-                                ${issue.description}
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                                ${desc}
                             </p>
+                            ${issue.officialNote ? `
+                                <div class="mt-2.5 text-[11px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20 px-2.5 py-1.5 rounded-xl line-clamp-1">
+                                    <strong>${t('official_note_prefix')}</strong> ${issue.officialNote}
+                                </div>
+                            ` : ''}
                         </div>
 
-                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100">
+                        <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                             <div class="text-[11px] text-slate-400">
                                 <span class="font-bold text-[#24A1DE]">${issue.reporter}</span>
                                 <span class="mx-1">•</span>
                                 <span>${issue.timestamp.split(',')[0]}</span>
                             </div>
-                            <button onclick="event.stopPropagation(); toggleVote(${issue.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700'}">
+                            <button onclick="event.stopPropagation(); toggleVote(${issue.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20 hover:text-emerald-600'}">
                                 <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
                                 <span>${issue.votes}</span>
                             </button>
                         </div>
                     </div>
-                </article>
-            `).join('');
+                </article>`;
+            }).join('');
         }
 
         function createMarkerIcon(status) {
@@ -1238,20 +1384,22 @@
             markersLayer.clearLayers();
 
             issues.forEach(issue => {
+                const title = getLocalizedText(issue.title);
+                const imgSrc = issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg;
                 const marker = L.marker([issue.lat, issue.lng], {
                     icon: createMarkerIcon(issue.status)
                 });
 
                 marker.bindPopup(`
                     <div class="w-56 font-sans">
-                        <img src="${issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg}" class="w-full h-28 object-cover rounded-lg mb-2">
+                        <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-28 object-cover rounded-lg mb-2">
                         <div class="mb-1">${getStatusBadge(issue.status)}</div>
-                        <h4 class="font-bold text-slate-800 text-sm leading-snug">${issue.title}</h4>
+                        <h4 class="font-bold text-slate-800 text-sm leading-snug">${title}</h4>
                         <p class="text-xs text-slate-500 mt-0.5">${issue.street}</p>
                         <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
-                            <span class="text-xs font-bold text-emerald-600">👍 ${issue.votes} ovoz</span>
-                            <button onclick="openDetailModal(${issue.id})" class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 rounded-lg hover:bg-emerald-600 transition-colors">
-                                Batafsil
+                            <span class="text-xs font-bold text-emerald-600">👍 ${issue.votes}</span>
+                            <button onclick="openDetailModal(${issue.id})" class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 rounded-lg">
+                                ${t('btn_edit') === 'Edit' ? 'Details' : (currentLang === 'ru' ? 'Подробнее' : 'Batafsil')}
                             </button>
                         </div>
                     </div>
@@ -1269,6 +1417,9 @@
             }, 200);
         }
 
+        // ==========================================
+        // 8. MAS'ULLAR KABINETI VA TAHRIRLASH
+        // ==========================================
         function renderAgencyDashboard() {
             document.getElementById('kpi-total').textContent = cityIssues.length;
             document.getElementById('kpi-new').textContent = cityIssues.filter(i => i.status === 'new').length;
@@ -1278,67 +1429,150 @@
             const tbody = document.getElementById('agency-table-body');
             if (!tbody) return;
 
+            if (cityIssues.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-12 px-4 text-center text-slate-400 text-sm font-semibold">
+                            ${t('empty_first_title')}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
             const sorted = [...cityIssues].sort((a, b) => b.votes - a.votes);
-            tbody.innerHTML = sorted.map(issue => `
-                <tr class="hover:bg-slate-50 transition-colors">
+            tbody.innerHTML = sorted.map(issue => {
+                const title = getLocalizedText(issue.title);
+                return `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-3">
-                            <img src="${issue.beforeImg}" onclick="openDetailModal(${issue.id})" class="w-14 h-11 rounded-lg object-cover cursor-pointer border border-slate-200 shrink-0">
+                            <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal(${issue.id})" class="w-14 h-11 rounded-xl object-cover cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0">
                             <div>
-                                <div class="font-bold text-slate-800">${issue.title}</div>
+                                <div class="font-bold text-slate-900 dark:text-white">${title}</div>
                                 <div class="text-xs text-slate-400">${issue.reporter} • ${issue.timestamp}</div>
                             </div>
                         </div>
                     </td>
                     <td class="py-3.5 px-4">
-                        <div class="font-medium text-slate-700 text-xs">${issue.street}</div>
-                        <div class="text-[11px] font-mono text-slate-400 mt-0.5">${issue.lat}, ${issue.lng}</div>
+                        <div class="font-medium text-slate-700 dark:text-slate-300 text-xs">${issue.street}</div>
+                        ${issue.officialNote ? `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">💬 ${issue.officialNote}</div>` : `<div class="text-[11px] font-mono text-slate-400 mt-0.5">${issue.lat}, ${issue.lng}</div>`}
                     </td>
                     <td class="py-3.5 px-4">
-                        <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 font-bold text-xs px-2.5 py-1 rounded-lg">
+                        <span class="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-xs px-2.5 py-1 rounded-lg">
                             👍 ${issue.votes}
                         </span>
                     </td>
                     <td class="py-3.5 px-4">${getStatusBadge(issue.status)}</td>
                     <td class="py-3.5 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
-                            ${issue.status === 'new' ? `
-                                <button onclick="updateIssueStatus(${issue.id}, 'progress')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-                                    Brigada yuborish
+                            <button onclick="openGovEditModal(${issue.id})" class="bg-slate-900 dark:bg-slate-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 transition-colors">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <span>${t('btn_edit')}</span>
+                            </button>
+                            ${issue.status !== 'fixed' ? `
+                                <button onclick="quickMarkFixed(${issue.id})" title="${t('status_fixed')}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">
+                                    ✓
                                 </button>
                             ` : ''}
-                            ${issue.status !== 'fixed' ? `
-                                <button onclick="updateIssueStatus(${issue.id}, 'fixed')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
-                                    Hal qilindi
-                                </button>
-                            ` : `
-                                <button onclick="openDetailModal(${issue.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">
-                                    Hisobot
-                                </button>
-                            `}
                         </div>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
+            lucide.createIcons();
         }
 
-        function updateIssueStatus(id, newStatus) {
+        function openGovEditModal(id) {
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
 
+            editAfterPhotoDataUrl = '';
+            document.getElementById('edit-issue-id').value = issue.id;
+            document.getElementById('edit-title').value = getLocalizedText(issue.title);
+            document.getElementById('edit-street').value = issue.street;
+            document.getElementById('edit-status').value = issue.status;
+            document.getElementById('edit-official-note').value = issue.officialNote || '';
+            document.getElementById('edit-after-photo-input').value = '';
+
+            const modal = document.getElementById('gov-edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeGovEditModal() {
+            const modal = document.getElementById('gov-edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleEditAfterPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                editAfterPhotoDataUrl = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveGovEdit(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('edit-issue-id').value, 10);
+            const issue = cityIssues.find(i => i.id === id);
+            if (!issue) return;
+
+            const newTitle = document.getElementById('edit-title').value.trim();
+            const newStreet = document.getElementById('edit-street').value.trim();
+            const newStatus = document.getElementById('edit-status').value;
+            const newNote = document.getElementById('edit-official-note').value.trim();
+
+            issue.title = newTitle;
+            issue.street = newStreet;
             issue.status = newStatus;
-            if (newStatus === 'progress') {
-                showToast(`🚧 Brigada yuborildi! @brightcityuzbot orqali ${issue.reporter} ga xabar ketdi.`, 'telegram');
-            } else if (newStatus === 'fixed') {
-                issue.afterImg = DEMO_FIXED_IMG;
-                issue.fixedTimestamp = getCurrentFormattedTime();
-                showToast(`✅ Hal qilindi! ${issue.reporter} ga @brightcityuzbot orqali "Oldin/Keyin" hisoboti yuborildi.`, 'telegram');
+            issue.officialNote = newNote;
+
+            if (editAfterPhotoDataUrl) {
+                issue.afterImg = editAfterPhotoDataUrl;
+            } else if (newStatus === 'fixed' && !issue.afterImg) {
+                issue.afterImg = REAL_PHOTOS.fixedRoad;
             }
+
+            if (newStatus === 'fixed') {
+                issue.fixedTimestamp = getCurrentFormattedTime();
+            }
+
+            saveIssuesToStorage();
+            closeGovEditModal();
             renderAll();
+            showToast(`✅ O‘zgarishlar saqlandi! ${issue.reporter} ga @brightcityuzbot orqali xabar yuborildi.`, 'telegram');
+        }
+
+        function quickMarkFixed(id) {
+            const issue = cityIssues.find(i => i.id === id);
+            if (!issue) return;
+            issue.status = 'fixed';
+            issue.afterImg = issue.afterImg || REAL_PHOTOS.fixedRoad;
+            issue.fixedTimestamp = getCurrentFormattedTime();
+            if (!issue.officialNote) {
+                issue.officialNote = "Mas'ul idora tomonidan to‘liq bartaraf etildi.";
+            }
+            saveIssuesToStorage();
+            renderAll();
+            showToast(`✅ Hal qilindi! ${issue.reporter} ga xabar ketdi.`, 'telegram');
+        }
+
+        function deleteIssueFromEdit() {
+            const id = parseInt(document.getElementById('edit-issue-id').value, 10);
+            cityIssues = cityIssues.filter(i => i.id !== id);
+            saveIssuesToStorage();
+            closeGovEditModal();
+            renderAll();
+            showToast('🗑️ Murojaat ro‘yxatdan o‘chirildi', 'warning');
         }
 
         // ==========================================
-        // 6. TELEGRAM BOT (@brightcityuzbot) AUTH
+        // 9. TELEGRAM AUTH (@brightcityuzbot)
         // ==========================================
         function openTelegramModal() {
             const modal = document.getElementById('telegram-modal');
@@ -1353,18 +1587,12 @@
             modal.classList.remove('flex');
         }
 
-        // Foydalanuvchini tizimga kiritish va profilni yangilash
         function setLoggedInUser(user) {
             currentUser = user;
-            try {
-                localStorage.setItem('brightcity_user', JSON.stringify(user));
-            } catch (e) {}
+            try { localStorage.setItem('brightcity_user', JSON.stringify(user)); } catch (e) {}
 
-            // Ism-familiyadan bosh harflarni olish (Avatar uchun)
-            const parts = (user.fullName || 'Foydalanuvchi').trim().split(/\s+/);
-            const initials = parts.length >= 2
-                ? (parts[0][0] + parts[1][0]).toUpperCase()
-                : parts[0].substring(0, 2).toUpperCase();
+            const parts = (user.fullName || 'User').trim().split(/\s+/);
+            const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
 
             document.getElementById('btn-telegram-login').classList.add('hidden');
             const badge = document.getElementById('user-profile-badge');
@@ -1374,45 +1602,30 @@
             document.getElementById('user-avatar').textContent = initials;
             document.getElementById('user-fullname').textContent = user.fullName;
             document.getElementById('user-handle').textContent = user.username;
-            document.getElementById('user-points').textContent = `${user.points || 100} ball`;
+            document.getElementById('user-points').textContent = `${user.points || 100}`;
         }
 
-        // @brightcityuzbot yuborgan Magic Link orqali avtomatik kirish
         function checkTelegramAuthFromURL() {
             const params = new URLSearchParams(window.location.search);
             if (params.get('tg_auth') === '1') {
-                const name = params.get('name') || 'BrightCity Foydalanuvchisi';
+                const name = params.get('name') || 'BrightCity User';
                 const rawUser = params.get('username') || '';
                 const username = rawUser ? (rawUser.startsWith('@') ? rawUser : '@' + rawUser) : '@telegram_user';
                 const phone = params.get('phone') || '';
 
-                setLoggedInUser({
-                    fullName: name,
-                    username: username,
-                    phone: phone,
-                    points: 100
-                });
-
-                // URL manzilni tozalab qo'yish (chiroyli ko'rinishi uchun)
+                setLoggedInUser({ fullName: name, username, phone, points: 100 });
                 try {
-                    const cleanUrl = window.location.origin + window.location.pathname;
-                    window.history.replaceState({}, document.title, cleanUrl);
+                    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
                 } catch (e) {}
-
-                showToast(`✅ Xush kelibsiz, ${name}! @brightcityuzbot orqali ulandingiz.`, 'telegram');
+                showToast(`✅ ${name} (@brightcityuzbot)`, 'telegram');
                 return;
             }
-
-            // Agar avval kirgan bo'lsa, xotiradan tiklash
             try {
                 const saved = localStorage.getItem('brightcity_user');
-                if (saved) {
-                    setLoggedInUser(JSON.parse(saved));
-                }
+                if (saved) setLoggedInUser(JSON.parse(saved));
             } catch (e) {}
         }
 
-        // Zaxira demo kirish (taqdimot payti uchun)
         function shareTelegramContact() {
             setLoggedInUser({
                 fullName: 'Shahriyor Saparbayev',
@@ -1421,23 +1634,20 @@
                 points: 120
             });
             closeTelegramModal();
-            showToast(`✅ @brightcityuzbot orqali tizimga kirdingiz!`, 'telegram');
+            showToast(`✅ @brightcityuzbot`, 'telegram');
         }
 
         function logoutTelegram() {
             currentUser = null;
-            try {
-                localStorage.removeItem('brightcity_user');
-            } catch (e) {}
+            try { localStorage.removeItem('brightcity_user'); } catch (e) {}
             document.getElementById('btn-telegram-login').classList.remove('hidden');
             const badge = document.getElementById('user-profile-badge');
             badge.classList.add('hidden');
             badge.classList.remove('flex');
-            showToast('Tizimdan chiqildi', 'info');
         }
 
         // ==========================================
-        // 7. YANGI MUAMMO YUBORISH (ANIQ GPS BILAN)
+        // 10. YANGI MUAMMO YUBORISH
         // ==========================================
         function openReportModal(usePinnedMapPoint = false) {
             if (!currentUser) {
@@ -1445,18 +1655,15 @@
                 openTelegramModal();
                 return;
             }
-
             const modal = document.getElementById('report-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             lucide.createIcons();
 
             if (usePinnedMapPoint) {
-                document.getElementById('report-gps-status').textContent = "📍 Xaritadan tanlangan nuqta";
-                document.getElementById('report-gps-status').className = "font-bold text-xs text-emerald-400 truncate";
-                document.getElementById('report-gps-display').textContent = `${selectedCoords.lat}, ${selectedCoords.lng} • ${getCurrentFormattedTime()}`;
+                document.getElementById('report-gps-status').textContent = "📍 Map Pin";
+                document.getElementById('report-gps-display').textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
             } else {
-                // Avtomatik haqiqiy GPS joylashuvni aniqlash
                 detectRealGPS(false);
             }
         }
@@ -1479,7 +1686,7 @@
         }
 
         function useDemoPhoto() {
-            currentPhotoDataUrl = DEMO_BROKEN_IMG;
+            currentPhotoDataUrl = REAL_PHOTOS.pothole1;
             showPhotoPreview(currentPhotoDataUrl);
             if (!document.getElementById('report-street').value) {
                 document.getElementById('report-street').value = "Al-Xorazmiy ko‘chasi, Markaz";
@@ -1487,7 +1694,6 @@
             if (!document.getElementById('report-desc').value) {
                 document.getElementById('report-desc').value = "Asfalt qoplamasi shikastlangan, zudlik bilan ta'mirlash zarur.";
             }
-            showToast('📸 Demo rasm yuklandi!', 'info');
         }
 
         function showPhotoPreview(src) {
@@ -1499,20 +1705,17 @@
 
         function submitNewIssue(event) {
             event.preventDefault();
-
             const rawCat = document.getElementById('report-category').value.split('|');
-            const categoryCode = rawCat[0];
-            const categoryTitle = rawCat[1];
             const street = document.getElementById('report-street').value.trim();
             const desc = document.getElementById('report-desc').value.trim() || "Shahar aholisi uchun noqulaylik tug‘dirmoqda.";
-            const imgToUse = currentPhotoDataUrl || DEMO_BROKEN_IMG;
 
             const newIssue = {
                 id: Date.now(),
-                category: categoryCode,
-                title: categoryTitle,
+                category: rawCat[0],
+                title: rawCat[1],
                 street: street,
                 description: desc,
+                officialNote: "",
                 lat: selectedCoords.lat,
                 lng: selectedCoords.lng,
                 status: 'new',
@@ -1520,18 +1723,17 @@
                 votedByMe: true,
                 reporter: currentUser ? currentUser.username : '@mehmon',
                 timestamp: getCurrentFormattedTime(),
-                beforeImg: imgToUse,
+                beforeImg: currentPhotoDataUrl || REAL_PHOTOS.pothole1,
                 afterImg: null
             };
 
             cityIssues.unshift(newIssue);
+            saveIssuesToStorage();
 
             if (currentUser) {
                 currentUser.points += 25;
-                document.getElementById('user-points').textContent = `${currentUser.points} ball`;
-                try {
-                    localStorage.setItem('brightcity_user', JSON.stringify(currentUser));
-                } catch (e) {}
+                document.getElementById('user-points').textContent = `${currentUser.points}`;
+                try { localStorage.setItem('brightcity_user', JSON.stringify(currentUser)); } catch (e) {}
             }
 
             if (tempPinMarker && map) {
@@ -1549,16 +1751,18 @@
             setFilter('all');
             setCategoryFilter('all');
             showCitizenFeed();
-
-            showToast(`🚀 Murojaatingiz qabul qilindi (+25 ball)! @brightcityuzbot orqali xabar beramiz.`, 'telegram');
+            showToast(`🚀 Murojaat qabul qilindi (+25)!`, 'telegram');
         }
 
         // ==========================================
-        // 8. TAFSILOTLAR, OVOZ BERISH VA FILTRLAR
+        // 11. TAFSILOTLAR, OVOZ VA FILTRLAR
         // ==========================================
         function openDetailModal(id) {
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
+
+            const title = getLocalizedText(issue.title);
+            const desc = getLocalizedText(issue.description);
 
             const content = document.getElementById('detail-modal-content');
             content.innerHTML = `
@@ -1566,16 +1770,16 @@
                     ${issue.status === 'fixed' && issue.afterImg ? `
                         <div class="grid grid-cols-2 bg-slate-900">
                             <div class="relative">
-                                <img src="${issue.beforeImg}" class="w-full h-52 object-cover opacity-90">
-                                <span class="absolute top-3 left-3 bg-rose-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg">OLDIN</span>
+                                <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover opacity-90">
+                                <span class="absolute top-3 left-3 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${t('label_before')}</span>
                             </div>
                             <div class="relative border-l-2 border-white">
-                                <img src="${issue.afterImg}" class="w-full h-52 object-cover">
-                                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg">KEYIN</span>
+                                <img src="${issue.afterImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover">
+                                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${t('label_after')}</span>
                             </div>
                         </div>
                     ` : `
-                        <img src="${issue.beforeImg}" class="w-full h-56 object-cover bg-slate-100">
+                        <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-60 object-cover bg-slate-100 dark:bg-slate-800">
                     `}
                     <button onclick="closeDetailModal()" class="absolute top-3 right-3 bg-slate-900/75 hover:bg-slate-900 text-white p-2 rounded-full">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1588,31 +1792,35 @@
                         <span class="text-[11px] font-mono text-slate-400">GPS: ${issue.lat}, ${issue.lng}</span>
                     </div>
 
-                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">${issue.title}</h3>
-                    <p class="text-xs sm:text-sm font-semibold text-emerald-600 mt-1 flex items-center gap-1.5">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${title}</h3>
+                    <p class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
                         <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
                         ${issue.street}
                     </p>
 
-                    <p class="text-xs sm:text-sm text-slate-600 mt-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-100 leading-relaxed">
-                        ${issue.description}
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 leading-relaxed">
+                        ${desc}
                     </p>
 
-                    <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
-                        <div>
-                            <span class="font-bold text-[#24A1DE]">${issue.reporter}</span> • ${issue.timestamp}
+                    ${issue.officialNote ? `
+                        <div class="mt-3 text-xs bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 p-3.5 rounded-2xl">
+                            <strong>🛡️ ${t('official_note_prefix')}</strong> ${issue.officialNote}
                         </div>
-                        ${issue.fixedTimestamp ? `<div class="text-emerald-600 font-bold">Bitdi: ${issue.fixedTimestamp}</div>` : ''}
+                    ` : ''}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+                        <div><span class="font-bold text-[#24A1DE]">${issue.reporter}</span> • ${issue.timestamp}</div>
+                        ${issue.fixedTimestamp ? `<div class="text-emerald-600 dark:text-emerald-400 font-bold">✅ ${issue.fixedTimestamp}</div>` : ''}
                     </div>
 
                     <div class="mt-5 flex items-center gap-2.5">
-                        <button onclick="toggleVote(${issue.id}); openDetailModal(${issue.id});" class="flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'bg-slate-100 hover:bg-emerald-50 text-slate-800 hover:text-emerald-700'}">
+                        <button onclick="toggleVote(${issue.id}); openDetailModal(${issue.id});" class="flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/20'}">
                             <i data-lucide="thumbs-up" class="w-4 h-4"></i>
-                            <span>${issue.votedByMe ? 'Tasdiqlangan' : 'Tasdiqlash'} (${issue.votes})</span>
+                            <span>${issue.votedByMe ? t('btn_voted') : t('btn_vote')} (${issue.votes})</span>
                         </button>
-                        <button onclick="closeDetailModal(); viewIssueOnMap(${issue.id});" class="py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5">
+                        <button onclick="closeDetailModal(); viewIssueOnMap(${issue.id});" class="py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white flex items-center gap-1.5">
                             <i data-lucide="map" class="w-4 h-4"></i>
-                            <span>Xaritada</span>
+                            <span>${t('btn_on_map')}</span>
                         </button>
                     </div>
                 </div>
@@ -1639,37 +1847,60 @@
             } else {
                 issue.votes++;
                 issue.votedByMe = true;
-                showToast('👍 Ovozingiz qo‘shildi! Mas’ullar uchun ustuvorlik oshdi.', 'info');
             }
+            saveIssuesToStorage();
             renderAll();
         }
 
         function setFilter(filter) {
             currentFilter = filter;
+            updateFilterButtonsUI();
+            renderAll();
+        }
+
+        function updateFilterButtonsUI() {
+            const mapLabels = {
+                all: t('filter_all'),
+                new: `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block mr-1"></span>${t('status_new')}`,
+                progress: `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span>${t('status_progress')}`,
+                fixed: `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span>${t('status_fixed')}`
+            };
             ['all', 'new', 'progress', 'fixed'].forEach(f => {
                 const btn = document.getElementById('filter-' + f);
                 if (!btn) return;
-                if (f === filter) {
-                    btn.className = "py-2 px-3 rounded-xl bg-white text-slate-900 shadow-sm transition-all flex items-center justify-center gap-1";
+                btn.innerHTML = mapLabels[f];
+                if (f === currentFilter) {
+                    btn.className = "py-2 px-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all flex items-center justify-center";
                 } else {
-                    btn.className = "py-2 px-3 rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1";
+                    btn.className = "py-2 px-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
                 }
             });
-            renderAll();
         }
 
         function setCategoryFilter(cat) {
             currentCategoryFilter = cat;
+            updateCategoryButtonsUI();
+            renderAll();
+        }
+
+        function updateCategoryButtonsUI() {
+            const catLabels = {
+                all: t('cat_all'),
+                road: t('cat_road'),
+                traffic: t('cat_traffic'),
+                light: t('cat_light'),
+                city: t('cat_city')
+            };
             ['all', 'road', 'traffic', 'light', 'city'].forEach(c => {
                 const btn = document.getElementById('cat-' + c);
                 if (!btn) return;
-                if (c === cat) {
-                    btn.className = "shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition-all";
+                btn.textContent = catLabels[c];
+                if (c === currentCategoryFilter) {
+                    btn.className = "shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
                 } else {
-                    btn.className = "shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:border-slate-400 transition-all";
+                    btn.className = "shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition-all";
                 }
             });
-            renderAll();
         }
 
         function getCurrentFormattedTime() {
@@ -1686,7 +1917,7 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             
-            let bgClass = 'bg-slate-900 text-white border-slate-700';
+            let bgClass = 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
             if (type === 'telegram') bgClass = 'bg-[#24A1DE] text-white border-blue-400';
             if (type === 'warning') bgClass = 'bg-amber-600 text-white border-amber-400';
 
@@ -1694,20 +1925,19 @@
             toast.textContent = message;
             
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('-translate-y-2', 'opacity-0');
-            });
+            requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
 
             setTimeout(() => {
                 toast.classList.add('opacity-0', '-translate-y-2');
                 setTimeout(() => toast.remove(), 300);
-            }, 4000);
+            }, 3500);
         }
 
         // Ilovani ishga tushirish
         window.onload = function() {
+            initTheme();
             checkTelegramAuthFromURL();
-            renderAll();
+            setLanguage(currentLang);
             updateNavigationHighlights();
         };
     </script>
