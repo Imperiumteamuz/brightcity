@@ -1,5 +1,4 @@
 
-BrightCity — Mening Obod Shahrim (@brightcityuzbot)
 import json
 import os
 import threading
