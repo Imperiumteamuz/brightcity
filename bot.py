@@ -1,3 +1,7 @@
+"""
+BrightCity — Mening Obod Shahrim (@brightcityuzbot)
+24/7 Telegram Bot + Xavfsiz Gemini AI Proxy (Render.com)
+"""
 
 import json
 import os
@@ -14,17 +18,14 @@ from telebot import types
 # ==========================================================
 # Bulutli serverda (Render) token va AI kalit Environment Variables orqali olinadi.
 # (GitHub'ga yuklaganda bu joylar bo'sh turadi!)
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = "gemini-3-flash-preview"
-
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
+GEMINI_MODELS = ["gemini-3-flash-preview", "gemini-2.5-flash"]
+GEMINI_MODEL = GEMINI_MODELS[0]
 # Sizning GitHub Pages sayt manzilingiz:
 SITE_URL = "https://imperiumteamuz.github.io/brightcity/"
 
-if not BOT_TOKEN:
-    raise ValueError("BOT_TOKEN topilmadi! Serverda Environment Variable sifatida BOT_TOKEN qo'shing.")
-
-bot = telebot.TeleBot(BOT_TOKEN)
+bot = telebot.TeleBot(BOT_TOKEN) if ":" in BOT_TOKEN else None
 
 # Foydalanuvchilar ma'lumotini vaqtincha saqlash (chat_id -> dict)
 user_sessions = {}
@@ -89,30 +90,40 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
                 raise ValueError("So'rov hajmi noto'g'ri")
             raw_body = self.rfile.read(content_length)
 
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-            req = urllib.request.Request(
-                url,
-                data=raw_body,
-                headers={
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": GEMINI_API_KEY,
-                },
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                resp_body = resp.read()
-                self.send_response(resp.status)
+            last_http_err = None
+            for model_name in GEMINI_MODELS:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+                req = urllib.request.Request(
+                    url,
+                    data=raw_body,
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": GEMINI_API_KEY,
+                    },
+                    method="POST",
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=25) as resp:
+                        resp_body = resp.read()
+                        self.send_response(resp.status)
+                        self._send_cors_headers()
+                        self.send_header("Content-Type", "application/json; charset=utf-8")
+                        self.end_headers()
+                        self.wfile.write(resp_body)
+                        return
+                except urllib.error.HTTPError as http_err:
+                    last_http_err = (http_err.code, http_err.read())
+                    if http_err.code in (404, 429, 500, 503):
+                        continue
+                    break
+
+            if last_http_err:
+                self.send_response(last_http_err[0])
                 self._send_cors_headers()
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(resp_body)
-        except urllib.error.HTTPError as http_err:
-            err_body = http_err.read()
-            self.send_response(http_err.code)
-            self._send_cors_headers()
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(err_body)
+                self.wfile.write(last_http_err[1])
+                return
         except Exception as exc:
             err = json.dumps({"error": {"message": str(exc)}}).encode("utf-8")
             self.send_response(500)
@@ -140,136 +151,141 @@ def start_health_server():
 # ==========================================================
 # 3. /start BUYRUQINI QABUL QILISH
 # ==========================================================
-@bot.message_handler(commands=["start"])
-def handle_start(message):
-    try:
-        chat_id = message.chat.id
-        user_sessions[chat_id] = {
-            "step": "waiting_contact",
-            "phone": None,
-            "username": message.from_user.username or f"id{chat_id}",
-        }
+if bot:
+    @bot.message_handler(commands=["start"])
+    def handle_start(message):
+        try:
+            chat_id = message.chat.id
+            user_sessions[chat_id] = {
+                "step": "waiting_contact",
+                "phone": None,
+                "username": message.from_user.username or f"id{chat_id}",
+            }
 
-        markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
-        contact_btn = types.KeyboardButton(
-            text="📱 Kontaktni ulashish (Share Contact)",
-            request_contact=True,
-        )
-        markup.add(contact_btn)
-
-        bot.send_message(
-            chat_id,
-            "👋 Assalomu alaykum!\n\n"
-            "<b>BrightCity (Mening Obod Shahrim)</b> platformasiga xush kelibsiz.\n\n"
-            "Ro‘yxatdan o‘tish uchun pastdagi <b>«📱 Kontaktni ulashish»</b> tugmasini bosing:",
-            parse_mode="HTML",
-            reply_markup=markup,
-        )
-    except Exception as e:
-        print(f"[XATO - /start]: {e}")
-
-
-# ==========================================================
-# 4. KONTAKTNI QABUL QILISH VA ISM-FAMILIYA SO'RASH
-# ==========================================================
-@bot.message_handler(content_types=["contact"])
-def handle_contact(message):
-    try:
-        chat_id = message.chat.id
-        phone = message.contact.phone_number
-        if not phone.startswith("+"):
-            phone = "+" + phone
-
-        username = message.from_user.username or f"id{chat_id}"
-
-        user_sessions[chat_id] = {
-            "step": "waiting_name",
-            "phone": phone,
-            "username": username,
-        }
-
-        bot.send_message(
-            chat_id,
-            f"✅ Telefon raqamingiz tasdiqlandi: <code>{phone}</code>\n\n"
-            "Endi iltimos, <b>Ism va Familiyangizni</b> yozib yuboring\n"
-            "<i>(Masalan: Shahriyor Saparbayev)</i>:",
-            parse_mode="HTML",
-            reply_markup=types.ReplyKeyboardRemove(),
-        )
-    except Exception as e:
-        print(f"[XATO - contact]: {e}")
-
-
-# ==========================================================
-# 5. ISM-FAMILIYANI QABUL QILISH VA SAYTGA KIRISH HAVOLASINI YUBORISH
-# ==========================================================
-@bot.message_handler(content_types=["text"])
-def handle_text(message):
-    try:
-        chat_id = message.chat.id
-        session = user_sessions.get(chat_id)
-
-        if session and session.get("step") == "waiting_name":
-            full_name = message.text.strip()
-            if len(full_name) < 3:
-                bot.send_message(chat_id, "⚠️ Iltimos, to‘liq ism va familiyangizni kiriting:")
-                return
-
-            phone = session.get("phone", "")
-            username = session.get("username", "")
-
-            query_params = urllib.parse.urlencode(
-                {
-                    "tg_auth": "1",
-                    "name": full_name,
-                    "username": username,
-                    "phone": phone,
-                }
+            markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
+            contact_btn = types.KeyboardButton(
+                text="📱 Kontaktni ulashish (Share Contact)",
+                request_contact=True,
             )
-            magic_link = f"{SITE_URL.rstrip('/')}?{query_params}"
+            markup.add(contact_btn)
 
-            session["step"] = "done"
-
-            summary_text = (
-                "🎉 <b>Tabriklaymiz! Ro‘yxatdan o‘tdingiz.</b>\n\n"
-                f"👤 <b>Ism-familiya:</b> {full_name}\n"
-                f"📱 <b>Telefon:</b> <code>{phone}</code>\n"
-                f"🆔 <b>Telegram:</b> @{username}\n\n"
-                "Endi saytga kirish uchun pastdagi tugmani bosing:"
+            bot.send_message(
+                chat_id,
+                "👋 Assalomu alaykum!\n\n"
+                "<b>BrightCity (Mening Obod Shahrim)</b> platformasiga xush kelibsiz.\n\n"
+                "Ro‘yxatdan o‘tish uchun pastdagi <b>«📱 Kontaktni ulashish»</b> tugmasini bosing:",
+                parse_mode="HTML",
+                reply_markup=markup,
             )
+        except Exception as e:
+            print(f"[XATO - /start]: {e}")
 
-            if magic_link.startswith("https://"):
-                inline_kb = types.InlineKeyboardMarkup()
-                login_btn = types.InlineKeyboardButton(
-                    text="✅ BrightCity saytiga kirish",
-                    url=magic_link,
+
+    # ==========================================================
+    # 4. KONTAKTNI QABUL QILISH VA ISM-FAMILIYA SO'RASH
+    # ==========================================================
+    @bot.message_handler(content_types=["contact"])
+    def handle_contact(message):
+        try:
+            chat_id = message.chat.id
+            phone = message.contact.phone_number
+            if not phone.startswith("+"):
+                phone = "+" + phone
+
+            username = message.from_user.username or f"id{chat_id}"
+
+            user_sessions[chat_id] = {
+                "step": "waiting_name",
+                "phone": phone,
+                "username": username,
+            }
+
+            bot.send_message(
+                chat_id,
+                f"✅ Telefon raqamingiz tasdiqlandi: <code>{phone}</code>\n\n"
+                "Endi iltimos, <b>Ism va Familiyangizni</b> yozib yuboring\n"
+                "<i>(Masalan: Shahriyor Saparbayev)</i>:",
+                parse_mode="HTML",
+                reply_markup=types.ReplyKeyboardRemove(),
+            )
+        except Exception as e:
+            print(f"[XATO - contact]: {e}")
+
+
+    # ==========================================================
+    # 5. ISM-FAMILIYANI QABUL QILISH VA SAYTGA KIRISH HAVOLASINI YUBORISH
+    # ==========================================================
+    @bot.message_handler(content_types=["text"])
+    def handle_text(message):
+        try:
+            chat_id = message.chat.id
+            session = user_sessions.get(chat_id)
+
+            if session and session.get("step") == "waiting_name":
+                full_name = message.text.strip()
+                if len(full_name) < 3:
+                    bot.send_message(chat_id, "⚠️ Iltimos, to‘liq ism va familiyangizni kiriting:")
+                    return
+
+                phone = session.get("phone", "")
+                username = session.get("username", "")
+
+                query_params = urllib.parse.urlencode(
+                    {
+                        "tg_auth": "1",
+                        "name": full_name,
+                        "username": username,
+                        "phone": phone,
+                    }
                 )
-                inline_kb.add(login_btn)
-                bot.send_message(
-                    chat_id,
-                    summary_text,
-                    parse_mode="HTML",
-                    reply_markup=inline_kb,
+                magic_link = f"{SITE_URL.rstrip('/')}?{query_params}"
+
+                session["step"] = "done"
+
+                summary_text = (
+                    "🎉 <b>Tabriklaymiz! Ro‘yxatdan o‘tdingiz.</b>\n\n"
+                    f"👤 <b>Ism-familiya:</b> {full_name}\n"
+                    f"📱 <b>Telefon:</b> <code>{phone}</code>\n"
+                    f"🆔 <b>Telegram:</b> @{username}\n\n"
+                    "Endi saytga kirish uchun pastdagi tugmani bosing:"
                 )
+
+                if magic_link.startswith("https://"):
+                    inline_kb = types.InlineKeyboardMarkup()
+                    login_btn = types.InlineKeyboardButton(
+                        text="✅ BrightCity saytiga kirish",
+                        url=magic_link,
+                    )
+                    inline_kb.add(login_btn)
+                    bot.send_message(
+                        chat_id,
+                        summary_text,
+                        parse_mode="HTML",
+                        reply_markup=inline_kb,
+                    )
+                else:
+                    bot.send_message(
+                        chat_id,
+                        f"{summary_text}\n\n🔗 {magic_link}",
+                        parse_mode="HTML",
+                    )
             else:
                 bot.send_message(
                     chat_id,
-                    f"{summary_text}\n\n🔗 {magic_link}",
-                    parse_mode="HTML",
+                    "Ro‘yxatdan o‘tishni boshlash uchun /start buyrug‘ini bosing.",
                 )
-        else:
-            bot.send_message(
-                chat_id,
-                "Ro‘yxatdan o‘tishni boshlash uchun /start buyrug‘ini bosing.",
-            )
-    except Exception as e:
-        print(f"[XATO - text]: {e}")
+        except Exception as e:
+            print(f"[XATO - text]: {e}")
 
 
 # ==========================================================
-# 6. BOTNI ISHGA TUSHIRISH
+# 6. BOTNI VA AI SERVERNI ISHGA TUSHIRISH
 # ==========================================================
 if __name__ == "__main__":
-    threading.Thread(target=start_health_server, daemon=True).start()
-    print("🚀 @brightcityuzbot ishga tushdi!")
-    bot.infinity_polling(skip_pending=True)
+    if bot:
+        threading.Thread(target=start_health_server, daemon=True).start()
+        print("🚀 @brightcityuzbot va AI Proxy ishga tushdi!")
+        bot.infinity_polling(skip_pending=True)
+    else:
+        print("⚠️ BOT_TOKEN noto'g'ri yoki kiritilmagan (ikki nuqta ':' yo'q). Faqat AI Proxy ishga tushirilmoqda...")
+        start_health_server()
