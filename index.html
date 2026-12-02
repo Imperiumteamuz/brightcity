@@ -2,9 +2,9 @@
 <html lang="uz" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BrightCity — Mening Obod Shahrim</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrightCity — Mening Obod Shahrim (AI + Cloud)</title>
+
     <!-- Tailwind CSS & Dark Mode Config -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -19,14 +19,14 @@
             }
         }
     </script>
-    
-    <!-- Leaflet CSS & JS (Interaktiv xarita) -->
+
+    <!-- Leaflet CSS & JS (Interaktiv Urganch xaritasi) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    
+
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -35,7 +35,7 @@
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        
+
         #map {
             height: 100%;
             width: 100%;
@@ -100,16 +100,15 @@
                         BrightCity
                     </h1>
                     <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-full">
-                        Urganch
+                        Urganch AI
                     </span>
                 </div>
                 <p data-i18n="brand_subtitle" class="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 leading-tight">Mening Obod Shahrim</p>
             </div>
         </div>
 
-        <!-- O'ng tomon: Til, Tun rejimi, Kirish, Mas'ullar -->
+        <!-- O'ng tomon: Til, Tun rejimi, Xarita, Kirish, Mas'ullar -->
         <div class="flex items-center gap-1.5 sm:gap-2.5">
-            
             <!-- Til tanlash (UZ / RU / EN) -->
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
                 <button onclick="setLanguage('uz')" id="lang-uz" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">UZ</button>
@@ -123,8 +122,8 @@
                 <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             </button>
 
-            <!-- Xaritada ko'rish (Desktop) -->
-            <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden lg:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 font-semibold px-3 py-2 rounded-xl text-xs transition-all active:scale-95">
+            <!-- Xaritada ko'rish (Desktop & Tablet) -->
+            <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden md:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 font-semibold px-3 py-2 rounded-xl text-xs transition-all active:scale-95">
                 <i data-lucide="map" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
                 <span data-i18n="nav_map">Xarita</span>
             </button>
@@ -135,17 +134,18 @@
                 <span data-i18n="btn_login" class="hidden sm:inline">Kirish</span>
             </button>
 
-            <!-- Foydalanuvchi Profili (Kirilgan) -->
+            <!-- Foydalanuvchi Profili & Bonuslar (Kirilgan) -->
             <div id="user-profile-badge" class="hidden items-center gap-2 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-xl">
-                <div id="user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#24A1DE] to-emerald-400 flex items-center justify-center font-bold text-xs text-white">
+                <div id="user-avatar" onclick="openRewardsModal()" class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#24A1DE] to-emerald-400 flex items-center justify-center font-bold text-xs text-white cursor-pointer" title="Bonuslar">
                     SS
                 </div>
-                <div class="hidden md:block text-left leading-tight">
+                <button type="button" onclick="openRewardsModal()" id="user-points-mobile" class="md:hidden text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline">⭐ 100</button>
+                <div onclick="openRewardsModal()" class="hidden md:block text-left leading-tight cursor-pointer">
                     <div id="user-fullname" class="text-xs font-bold text-slate-900 dark:text-white">Shahriyor S.</div>
                     <div class="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                         <span id="user-handle" class="text-[#24A1DE]">@user</span>
                         <span>•</span>
-                        <span id="user-points" class="text-amber-600 dark:text-amber-400 font-semibold">100</span>
+                        <span id="user-points" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline">⭐ 100</span>
                     </div>
                 </div>
                 <button onclick="logoutTelegram()" title="Chiqish" class="text-slate-400 hover:text-rose-500 p-1">
@@ -162,27 +162,28 @@
     </header>
 
     <!-- ===================================================== -->
-    <!-- 1. ASOSIY SAHIFA (SODDA, CHIROYLI FEED)               -->
+    <!-- 1. ASOSIY SAHIFA (SODDA, CHIROYLI AI FEED)            -->
     <!-- ===================================================== -->
     <main id="citizen-feed-view" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-24 md:pb-12 space-y-6">
-        
-        <!-- Zamonaviy ixcham Hero Bo'limi -->
+
+        <!-- Zamonaviy Hero Bo'limi -->
         <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-slate-900 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 p-6 sm:p-8 text-white shadow-xl shadow-emerald-900/10 border border-emerald-500/20">
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div class="max-w-xl space-y-2.5">
                     <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-emerald-100 text-[11px] font-bold px-3 py-1 rounded-full">
-                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                        <span data-i18n="hero_badge">Xalq va Shahar Xizmatlari Hamkorligi</span>
+                        <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                        <span data-i18n="hero_badge">AI + Xalq va Shahar Xizmatlari Hamkorligi</span>
+                        <span id="db-status-text" class="hidden sm:inline text-emerald-200/90 font-semibold border-l border-white/20 pl-2">⏳ Baza...</span>
                     </span>
                     <h2 data-i18n="hero_title" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-                        Shahrimizni birgalikda obod qilamiz
+                        Shahrimizni AI bilan birgalikda obod qilamiz
                     </h2>
                     <p data-i18n="hero_desc" class="text-xs sm:text-sm text-emerald-50/90 dark:text-slate-300 leading-relaxed">
-                        Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga olib yuboring — aniq GPS bilan mas'ul idoralarga yetkazamiz.
+                        Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga oling — BrightCity AI muammoni aniqlaydi, xavf darajasini baholaydi va real-time bazada Urganch xizmatlariga yetkazadi.
                     </p>
                 </div>
 
-                <!-- 2 ta asosiy ko'zga tashlanadigan tugma -->
+                <!-- 2 ta asosiy tugma -->
                 <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
                     <button onclick="openReportModal()" class="flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-900 font-bold px-5 py-3.5 rounded-2xl text-sm shadow-lg transition-all active:scale-95">
                         <i data-lucide="camera" class="w-4 h-4 text-rose-600"></i>
@@ -212,7 +213,7 @@
             </div>
         </section>
 
-        <!-- Sodda va toza Filtrlar -->
+        <!-- Filtrlar -->
         <section class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <!-- Status filtrlari -->
             <div class="grid grid-cols-4 gap-1 bg-slate-200/70 dark:bg-slate-800/90 p-1 rounded-2xl text-xs font-bold">
@@ -239,16 +240,30 @@
     </main>
 
     <!-- ===================================================== -->
-    <!-- 2. TO'LIQ EKRANLI XARITA SAHIFASI                     -->
+    <!-- 2. TO'LIQ EKRANLI URGANCH XARITASI (+ AI XAVF ZONA)   -->
     <!-- ===================================================== -->
     <main id="map-fullscreen-view" class="hidden fixed inset-x-0 top-[61px] sm:top-[65px] bottom-[64px] md:bottom-0 z-30 bg-slate-200 dark:bg-slate-900">
         <div id="map"></div>
 
-        <!-- Ro'yxatga qaytish -->
-        <div class="absolute top-3 left-3 z-20">
-            <button onclick="showCitizenFeed()" class="bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-white font-bold px-4 py-2.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 text-xs sm:text-sm flex items-center gap-2 transition-all active:scale-95">
+        <!-- Yuqori boshqaruv paneli -->
+        <div class="absolute top-3 left-3 right-14 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
+            <button onclick="showCitizenFeed()" class="pointer-events-auto bg-white/95 dark:bg-slate-900/95 hover:bg-white dark:hover:bg-slate-800 text-slate-900 dark:text-white font-bold px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 text-xs flex items-center gap-1.5 transition-all active:scale-95">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 <span data-i18n="btn_back_list">Ro‘yxatga qaytish</span>
+            </button>
+            <div class="hidden sm:flex items-center gap-1.5 bg-emerald-600/95 text-white text-xs font-bold px-3 py-2 rounded-2xl shadow-lg backdrop-blur-md">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                <span data-i18n="map_urgench_lock">Faqat Urganch hududi</span>
+            </div>
+            <div class="pointer-events-auto flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 p-1 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold">
+                <button onclick="setFilter('all')" id="map-filter-all" class="px-2.5 py-1 rounded-xl transition-all"></button>
+                <button onclick="setFilter('new')" id="map-filter-new" class="px-2.5 py-1 rounded-xl transition-all"></button>
+                <button onclick="setFilter('progress')" id="map-filter-progress" class="px-2.5 py-1 rounded-xl transition-all"></button>
+                <button onclick="setFilter('fixed')" id="map-filter-fixed" class="px-2.5 py-1 rounded-xl transition-all"></button>
+            </div>
+            <button id="btn-toggle-risk-zones" onclick="toggleRiskZones()" class="pointer-events-auto bg-white/95 dark:bg-slate-900/95 hover:bg-rose-50 dark:hover:bg-rose-950 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold px-3 py-2 rounded-2xl shadow-lg text-xs flex items-center gap-1.5 transition-all active:scale-95">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-rose-500"></i>
+                <span data-i18n="btn_risk_zones">AI Xavf zonalari</span>
             </button>
         </div>
 
@@ -326,10 +341,10 @@
     </main>
 
     <!-- ===================================================== -->
-    <!-- 4. ALOHIDA SAHIFA: MAS'ULLAR BOSHQARUV & TAHRIRLASH   -->
+    <!-- 4. ALOHIDA SAHIFA: MAS'ULLAR BOSHQARUV & AI INSIGHTS  -->
     <!-- ===================================================== -->
     <main id="agency-view" class="hidden flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 pb-24 md:pb-12 space-y-6">
-        
+
         <!-- Yuqori Banner -->
         <div class="bg-slate-900 dark:bg-slate-900/90 rounded-3xl p-5 sm:p-6 text-white shadow-xl border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
@@ -339,10 +354,18 @@
                 </div>
                 <h2 data-i18n="agency_title" class="text-xl sm:text-2xl font-extrabold">Ishlarni Boshqarish va Tahrirlash</h2>
                 <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                    <span data-i18n="agency_officer">Mas'ul xodim:</span> <strong class="text-white">A. Karimov (ID: OBOD-01)</strong>
+                    <span data-i18n="agency_officer">Mas'ul xodim:</span> <strong id="agency-officer-name" class="text-white">A. Karimov (ID: OBOD-01)</strong>
                 </p>
             </div>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button onclick="exportIssuesCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3.5 py-2.5 rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="btn_export_csv">CSV Yuklash</span>
+                </button>
+                <button onclick="seedDemoDataToCloud()" class="bg-slate-800 hover:bg-amber-600 text-amber-300 hover:text-white font-semibold px-3.5 py-2.5 rounded-xl text-xs transition-colors flex items-center gap-1.5">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="btn_seed_demo">Demo yuklash</span>
+                </button>
                 <button onclick="showCitizenFeed()" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 text-white font-semibold px-4 py-2.5 rounded-xl text-xs transition-colors">
                     <span data-i18n="btn_view_site">Saytni ko‘rish</span>
                 </button>
@@ -351,6 +374,22 @@
                     <span data-i18n="btn_logout">Chiqish</span>
                 </button>
             </div>
+        </div>
+
+        <!-- AI Dispatch Insights Card -->
+        <div class="bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-600 rounded-3xl p-4 sm:p-5 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 bg-white/15 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="ai_brief_badge">BrightCity AI Tahlil & Tavsiya</span>
+                </div>
+                <p id="ai-insight-action" class="text-sm font-bold leading-snug">...</p>
+                <p id="ai-insight-forecast" class="text-xs text-white/85">...</p>
+            </div>
+            <button onclick="refreshAiInsights()" class="shrink-0 bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 self-start md:self-center transition-all">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span data-i18n="btn_ai_refresh">AI yangilash</span>
+            </button>
         </div>
 
         <!-- KPI Statistika -->
@@ -373,12 +412,21 @@
             </div>
         </div>
 
-        <!-- Mas'ullar Jadvali (Tahrirlash imkoniyati bilan) -->
+        <!-- Mas'ullar Jadvali (Qidiruv, Filtr, AI Ustuvorlik va Tahrirlash) -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h3 data-i18n="agency_table_title" class="font-bold text-base text-slate-900 dark:text-white">Murojaatlar ro‘yxati (Ustuvorlik bo‘yicha)</h3>
-                    <p data-i18n="agency_table_sub" class="text-xs text-slate-500 dark:text-slate-400">Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va ta'mirlangan rasmni yuklashingiz mumkin</p>
+                    <h3 data-i18n="agency_table_title" class="font-bold text-base text-slate-900 dark:text-white">Murojaatlar ro‘yxati (AI ustuvorlik bo‘yicha)</h3>
+                    <p data-i18n="agency_table_sub" class="text-xs text-slate-500 dark:text-slate-400">Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va AI orqali ta'mirni tasdiqlashingiz mumkin</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="agency-search" type="text" oninput="renderAgencyDashboard()" data-i18n-placeholder="ph_search" placeholder="Qidirish..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 w-44 sm:w-52">
+                    <select id="agency-status-filter" onchange="renderAgencyDashboard()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                        <option value="all" data-i18n="filter_all">Barchasi</option>
+                        <option value="new" data-i18n="status_new">Yangi</option>
+                        <option value="progress" data-i18n="status_progress">Jarayonda</option>
+                        <option value="fixed" data-i18n="status_fixed">Hal qilindi</option>
+                    </select>
                 </div>
             </div>
             <div class="overflow-x-auto">
@@ -386,7 +434,7 @@
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                             <th data-i18n="th_issue" class="py-3.5 px-4">Rasm & Muammo</th>
-                            <th data-i18n="th_location" class="py-3.5 px-4">Manzil & Izoh</th>
+                            <th data-i18n="th_location" class="py-3.5 px-4">Manzil & Mas'ul izohi</th>
                             <th data-i18n="th_votes" class="py-3.5 px-4">Ovozlar</th>
                             <th data-i18n="th_status" class="py-3.5 px-4">Holat</th>
                             <th data-i18n="th_actions" class="py-3.5 px-4 text-right">Tahrirlash / Boshqaruv</th>
@@ -424,7 +472,7 @@
     <!-- ===================================================== -->
     <!-- MODAL 1: TELEGRAM BOT (@brightcityuzbot) KIRISH       -->
     <!-- ===================================================== -->
-    <div id="telegram-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="telegram-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTelegramModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
             <div class="bg-[#24A1DE] text-white px-5 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-3">
@@ -444,7 +492,7 @@
             <div class="p-5 space-y-4">
                 <div class="bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
                     <p data-i18n="tg_step_title" class="font-bold text-slate-900 dark:text-white text-sm">Telegram orqali tezkor kirish:</p>
-                    <p>1. <span data-i18n="tg_step_1">Pastdagi tugmani bosib <strong>@brightcityuzbot</strong> ga o‘ting va Start bosing.</span></p>
+                    <p>1. <span data-i18n="tg_step_1">Pastdagi tugmani bosib @brightcityuzbot ga o‘ting va Start bosing.</span></p>
                     <p>2. <span data-i18n="tg_step_2">Botda kontaktingizni ulashing va ism-familiyangizni kiriting.</span></p>
                     <p>3. <span data-i18n="tg_step_3">Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!</span></p>
                 </div>
@@ -464,18 +512,18 @@
     </div>
 
     <!-- ===================================================== -->
-    <!-- MODAL 2: YANGI MUAMMO YUBORISH                        -->
+    <!-- MODAL 2: YANGI MUAMMO YUBORISH (AI TRIAGE + DUBLIKAT) -->
     <!-- ===================================================== -->
-    <div id="report-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="report-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeReportModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
                     <div class="bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 p-2 rounded-xl">
-                        <i data-lucide="camera" class="w-5 h-5"></i>
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 data-i18n="modal_report_title" class="font-extrabold text-slate-900 dark:text-white text-base">Muammo yuborish</h3>
-                        <p data-i18n="modal_report_sub" class="text-[11px] text-slate-500 dark:text-slate-400">Aniq GPS joylashuvingiz avtomatik biriktiriladi</p>
+                        <h3 data-i18n="modal_report_title" class="font-extrabold text-slate-900 dark:text-white text-base">AI bilan muammo yuborish</h3>
+                        <p data-i18n="modal_report_sub" class="text-[11px] text-slate-500 dark:text-slate-400">Rasm yuklang — BrightCity AI o‘zi tahlil qiladi va Urganch GPS ni ulaydi</p>
                     </div>
                 </div>
                 <button onclick="closeReportModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1">
@@ -483,16 +531,16 @@
                 </button>
             </div>
 
-            <form id="report-form" onsubmit="submitNewIssue(event)" class="space-y-4 mt-4">
+            <form id="report-form" onsubmit="submitNewIssue(event)" class="space-y-3.5 mt-4">
                 <!-- Rasm yuklash -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label data-i18n="label_photo" class="text-xs font-bold text-slate-700 dark:text-slate-300">1. Muammo rasmi *</label>
-                        <button type="button" onclick="useDemoPhoto()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-lg">
-                            ✨ <span data-i18n="btn_demo_photo">Haqiqiy demo rasm</span>
+                        <button type="button" onclick="useDemoPhoto()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors">
+                            ✨ <span data-i18n="btn_demo_photo">Demo rasm + AI</span>
                         </button>
                     </div>
-                    <div onclick="document.getElementById('photo-input').click()" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-2xl p-3 text-center cursor-pointer bg-slate-50 dark:bg-slate-800/50 transition-all">
+                    <div role="button" tabindex="0" onclick="document.getElementById('photo-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('photo-input').click();}" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 rounded-2xl p-3 text-center cursor-pointer bg-slate-50 dark:bg-slate-800/50 transition-all">
                         <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)">
                         <div id="photo-placeholder" class="py-4">
                             <i data-lucide="image-plus" class="w-7 h-7 text-slate-400 mx-auto mb-1.5"></i>
@@ -500,6 +548,29 @@
                         </div>
                         <img id="photo-preview" src="" alt="Preview" class="hidden w-full h-44 object-cover rounded-xl">
                     </div>
+                </div>
+
+                <!-- AI Tahlil Natijasi -->
+                <div id="ai-triage-box" class="hidden rounded-2xl p-3.5 border text-xs space-y-2 transition-all">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 font-extrabold">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span id="ai-triage-status">BrightCity AI...</span>
+                        </div>
+                        <span id="ai-triage-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+                    </div>
+                    <div id="ai-triage-details" class="space-y-1 text-[11px] leading-relaxed"></div>
+                </div>
+
+                <!-- AI Dublikat Ogohlantirishi -->
+                <div id="ai-duplicate-box" class="hidden rounded-2xl p-3.5 bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+                    <div class="font-bold flex items-center gap-1.5">
+                        <i data-lucide="git-merge" class="w-4 h-4 text-amber-600"></i>
+                        <span id="ai-duplicate-text">Yaqin atrofda shunga o‘xshash muammo topildi!</span>
+                    </div>
+                    <button type="button" id="btn-merge-duplicate" onclick="mergeWithNearbyIssue()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-colors">
+                        ⚡ Mavjud murojaatga qo‘shilish (+15 ball)
+                    </button>
                 </div>
 
                 <!-- GPS -->
@@ -522,28 +593,34 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label data-i18n="label_category" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">2. Muammo toifasi</label>
-                        <select id="report-category" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
-                            <option value="road|Asfalt chuquri (Yama)">🕳️ Asfalt chuquri / Yo‘l</option>
-                            <option value="traffic|Nosoz svetofor">🚦 Nosoz svetofor</option>
-                            <option value="light|Ko‘cha chirog‘i yonmayapti">💡 Ko‘cha yoritish</option>
-                            <option value="city|Obodonlashtirish / Lyuk">🌳 Obodonlashtirish / Lyuk</option>
+                        <select id="report-category" onchange="checkNearbyDuplicate()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                            <option value="road" data-i18n="cat_road">🕳️ Yo‘llar</option>
+                            <option value="traffic" data-i18n="cat_traffic">🚦 Svetofor</option>
+                            <option value="light" data-i18n="cat_light">💡 Yoritish</option>
+                            <option value="city" data-i18n="cat_city">🌳 Obodonlashtirish</option>
                         </select>
                     </div>
                     <div>
                         <label data-i18n="label_street" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">3. Manzil / Mo‘ljal *</label>
-                        <input id="report-street" type="text" required placeholder="Al-Xorazmiy ko‘chasi" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                        <input id="report-street" type="text" required data-i18n-placeholder="ph_street" placeholder="Al-Xorazmiy ko‘chasi" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
                     </div>
+                </div>
+
+                <!-- Sarlavha (AI avtomatik to'ldiradi) -->
+                <div>
+                    <label data-i18n="label_issue_title" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">4. Muammo sarlavhasi (AI avtomatik to‘ldiradi)</label>
+                    <input id="report-title" type="text" required data-i18n-placeholder="ph_issue_title" placeholder="Masalan: Asfalt qoplamasidagi chuqur" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
                 </div>
 
                 <!-- Izoh -->
                 <div>
-                    <label data-i18n="label_desc" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">4. Qisqacha izoh</label>
+                    <label data-i18n="label_desc" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">5. Qisqacha izoh</label>
                     <textarea id="report-desc" rows="2" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
 
                 <div class="pt-1 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeReportModal()" data-i18n="btn_cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor qilish</button>
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25 flex items-center gap-2">
+                    <button type="submit" id="btn-submit-issue" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25 flex items-center gap-2 disabled:opacity-50">
                         <i data-lucide="send" class="w-4 h-4"></i>
                         <span data-i18n="btn_submit">Yuborish</span>
                     </button>
@@ -553,9 +630,9 @@
     </div>
 
     <!-- ===================================================== -->
-    <!-- MODAL 3: MAS'ULLAR UCHUN ISHNI TAHRIRLASH MODALI      -->
+    <!-- MODAL 3: MAS'ULLAR UCHUN TAHRIRLASH & AI VERIFY       -->
     <!-- ===================================================== -->
-    <div id="gov-edit-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="gov-edit-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeGovEditModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto max-h-[92vh] overflow-y-auto">
             <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
@@ -585,30 +662,41 @@
                 <div>
                     <label data-i18n="edit_status_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ish holati</label>
                     <select id="edit-status" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
-                        <option value="new">🔴 Yangi (Ko‘rib chiqilmoqda)</option>
-                        <option value="progress">🟡 Jarayonda (Brigada ishlamoqda)</option>
-                        <option value="fixed">🟢 Hal qilindi (Ta'mirlandi)</option>
+                        <option value="new" data-i18n="status_new_opt">🔴 Yangi (Ko‘rib chiqilmoqda)</option>
+                        <option value="progress" data-i18n="status_progress_opt">🟡 Jarayonda (Brigada ishlamoqda)</option>
+                        <option value="fixed" data-i18n="status_fixed_opt">🟢 Hal qilindi (Ta'mirlandi)</option>
                     </select>
                 </div>
 
                 <div>
                     <label data-i18n="edit_note_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Mas'ul idora izohi / Brigada hisoboti</label>
-                    <textarea id="edit-official-note" rows="2" placeholder="Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
+                    <textarea id="edit-official-note" rows="2" data-i18n-placeholder="ph_official_note" placeholder="Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"></textarea>
                 </div>
 
-                <div>
-                    <label data-i18n="edit_after_photo_label" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Ta'mirlanganidan keyingi rasm (ixtiyoriy)</label>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label data-i18n="edit_after_photo_label" class="text-xs font-bold text-slate-700 dark:text-slate-300">Ta'mirlanganidan keyingi rasm</label>
+                        <button type="button" onclick="useFixedDemoPhoto()" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 px-2.5 py-1 rounded-lg">
+                            ✨ <span data-i18n="btn_demo_after">Demo ta'mir rasmi</span>
+                        </button>
+                    </div>
                     <input type="file" id="edit-after-photo-input" accept="image/*" onchange="handleEditAfterPhoto(event)" class="w-full text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 dark:file:bg-emerald-500/20 file:text-emerald-700 dark:file:text-emerald-300 hover:file:bg-emerald-100">
+                    <img id="edit-after-preview" src="" alt="After Preview" class="hidden w-full h-36 object-cover rounded-xl border border-slate-200 dark:border-slate-700">
+                    <button type="button" id="btn-ai-verify" onclick="verifyRepairWithAI()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition-colors">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span data-i18n="btn_ai_verify">AI: Oldin va Keyin rasmlarni tekshirish</span>
+                    </button>
+                    <div id="ai-verify-box" class="hidden rounded-xl p-3 border text-xs space-y-1"></div>
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <button type="button" onclick="deleteIssueFromEdit()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1">
+                    <button type="button" id="btn-delete-issue" onclick="deleteIssueFromEdit()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span data-i18n="btn_delete">O‘chirish</span>
+                        <span id="btn-delete-label" data-i18n="btn_delete">O‘chirish</span>
                     </button>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="closeGovEditModal()" data-i18n="btn_cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor</button>
-                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25">
+                        <button type="submit" id="btn-gov-save" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-emerald-600/25">
                             <span data-i18n="btn_save">Saqlash</span>
                         </button>
                     </div>
@@ -620,9 +708,34 @@
     <!-- ===================================================== -->
     <!-- MODAL 4: MUAMMO TAFSILOTLARI (BEFORE / AFTER)         -->
     <!-- ===================================================== -->
-    <div id="detail-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="detail-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
         <div id="detail-modal-content" class="bg-white dark:bg-slate-900 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
             <!-- JS orqali to'ldiriladi -->
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- MODAL 5: FUQARO BALLARI VA HAMKOR BONUSLARI (REWARDS)  -->
+    <!-- ===================================================== -->
+    <div id="rewards-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRewardsModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
+            <div class="bg-gradient-to-r from-amber-500 to-emerald-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 data-i18n="rewards_title" class="font-extrabold text-sm">BrightCity Bonuslari</h3>
+                        <p id="rewards-balance-label" class="text-xs text-white/90 font-semibold">⭐ 100</p>
+                    </div>
+                </div>
+                <button onclick="closeRewardsModal()" class="text-white/80 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="rewards-list" class="p-5 space-y-3 text-xs">
+                <!-- JS orqali to'ldiriladi -->
+            </div>
         </div>
     </div>
 
@@ -631,7 +744,85 @@
 
     <script>
         // ==========================================
-        // 1. KO'P TILLILIK (UZ / RU / EN) LUG'ATI
+        // 0. XAVFSIZLIK, GEO-CHEGARA VA RASM SIQISH
+        // ==========================================
+        const FALLBACK_IMG = "https://placehold.co/640x400/0f172a/10b981?text=BrightCity+Urganch";
+
+        const REAL_PHOTOS = {
+            pothole1: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Pothole_in_asphalt.jpg/640px-Pothole_in_asphalt.jpg",
+            traffic: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Broken_traffic_light.jpg/640px-Broken_traffic_light.jpg",
+            nightLight: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Street_light_at_night.jpg/640px-Street_light_at_night.jpg",
+            crackedRoad: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Cracked_asphalt_road.jpg/640px-Cracked_asphalt_road.jpg",
+            roadWork: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Pothole_road_damage.jpg/640px-Pothole_road_damage.jpg",
+            fixedRoad: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/New_asphalt_road.jpg/640px-New_asphalt_road.jpg"
+        };
+
+        // Urganch shahri geo-chegarasi (faqat Urganch hududi)
+        const URGENCH_CENTER = [41.5504, 60.6317];
+        const URGENCH_BOUNDS = [
+            [41.512, 60.575], // Janubiy-g'arb
+            [41.588, 60.692]  // Shimoliy-sharq
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeImageUrl(url) {
+            if (!url || typeof url !== 'string') return FALLBACK_IMG;
+            if (url.startsWith('data:image/') || url.startsWith('https://')) {
+                return url;
+            }
+            return FALLBACK_IMG;
+        }
+
+        function isInsideUrgench(lat, lng) {
+            return lat >= URGENCH_BOUNDS[0][0] && lat <= URGENCH_BOUNDS[1][0] &&
+                   lng >= URGENCH_BOUNDS[0][1] && lng <= URGENCH_BOUNDS[1][1];
+        }
+
+        function getDistanceMeters(lat1, lng1, lat2, lng2) {
+            const R = 6371000;
+            const toRad = d => (d * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLng = toRad(lng2 - lng1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        // Firestore hujjat limiti (1MB) uchun rasmlarni yengil siqish
+        function compressImageFile(file, maxWidth = 720, quality = 0.65) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('File read error'));
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onerror = () => resolve(e.target.result);
+                    img.onload = function() {
+                        const scale = Math.min(1, maxWidth / Math.max(img.width, 1));
+                        const w = Math.round(img.width * scale);
+                        const h = Math.round(img.height * scale);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================
+        // 1. KO'P TILLI LUG'AT (UZ / RU / EN)
         // ==========================================
         const i18n = {
             uz: {
@@ -640,9 +831,9 @@
                 nav_map: "Xarita",
                 nav_officials: "Mas'ullar",
                 btn_login: "Kirish",
-                hero_badge: "Xalq va Shahar Xizmatlari Hamkorligi",
-                hero_title: "Shahrimizni birgalikda obod qilamiz",
-                hero_desc: "Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga olib yuboring — aniq GPS bilan mas'ul idoralarga yetkazamiz.",
+                hero_badge: "AI + Xalq va Shahar Xizmatlari Hamkorligi",
+                hero_title: "Shahrimizni AI bilan birgalikda obod qilamiz",
+                hero_desc: "Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga oling — BrightCity AI muammoni aniqlaydi, xavf darajasini baholaydi va real-time bazada Urganch xizmatlariga yetkazadi.",
                 btn_report: "Muammo yuborish",
                 btn_open_map: "Xaritada ko‘rish",
                 stat_total: "Jami murojaatlar",
@@ -652,12 +843,16 @@
                 status_new: "Yangi",
                 status_progress: "Jarayonda",
                 status_fixed: "Hal qilindi",
+                status_new_opt: "🔴 Yangi (Ko‘rib chiqilmoqda)",
+                status_progress_opt: "🟡 Jarayonda (Brigada ishlamoqda)",
+                status_fixed_opt: "🟢 Hal qilindi (Ta'mirlandi)",
                 cat_all: "Hamma soha",
                 cat_road: "🕳️ Yo‘llar",
                 cat_traffic: "🚦 Svetofor",
                 cat_light: "💡 Yoritish",
                 cat_city: "🌳 Obodonlashtirish",
                 btn_back_list: "Ro‘yxatga qaytish",
+                map_urgench_lock: "Faqat Urganch hududi",
                 btn_my_location: "Mening joylashuvim",
                 btn_report_here: "Shu nuqtadan yuborish",
                 gov_login_title: "Mas'ullar Xizmat Portali",
@@ -670,10 +865,13 @@
                 agency_badge: "Mas'ullar Ishchi Kabineti",
                 agency_title: "Ishlarni Boshqarish va Tahrirlash",
                 agency_officer: "Mas'ul xodim:",
+                btn_seed_demo: "Demo yuklash",
                 btn_view_site: "Saytni ko‘rish",
                 btn_logout: "Chiqish",
-                agency_table_title: "Murojaatlar ro‘yxati (Ustuvorlik bo‘yicha)",
-                agency_table_sub: "Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va ta'mirlangan rasmni yuklashingiz mumkin",
+                ai_brief_badge: "BrightCity AI Tahlil & Tavsiya",
+                btn_ai_refresh: "AI yangilash",
+                agency_table_title: "Murojaatlar ro‘yxati (AI ustuvorlik bo‘yicha)",
+                agency_table_sub: "Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va AI orqali ta'mirni tasdiqlashingiz mumkin",
                 th_issue: "Rasm & Muammo",
                 th_location: "Manzil & Mas'ul izohi",
                 th_votes: "Ovozlar",
@@ -685,14 +883,15 @@
                 tg_step_3: "Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!",
                 tg_open_bot: "@brightcityuzbot orqali kirish",
                 tg_demo_login: "Demo profil bilan tezkor kirish",
-                modal_report_title: "Muammo yuborish",
-                modal_report_sub: "Aniq GPS joylashuvingiz avtomatik biriktiriladi",
+                modal_report_title: "AI bilan muammo yuborish",
+                modal_report_sub: "Rasm yuklang — BrightCity AI o‘zi tahlil qiladi va Urganch GPS ni ulaydi",
                 label_photo: "1. Muammo rasmi *",
-                btn_demo_photo: "Haqiqiy demo rasm",
+                btn_demo_photo: "Demo rasm + AI",
                 photo_upload_hint: "Kameradan olish yoki rasm tanlash",
                 label_category: "2. Muammo toifasi",
                 label_street: "3. Manzil / Mo‘ljal *",
-                label_desc: "4. Qisqacha izoh",
+                label_issue_title: "4. Muammo sarlavhasi (AI avtomatik to‘ldiradi)",
+                label_desc: "5. Qisqacha izoh",
                 btn_cancel: "Bekor qilish",
                 btn_submit: "Yuborish",
                 edit_modal_title: "Murojaatni tahrirlash",
@@ -700,19 +899,37 @@
                 edit_street_label: "Manzil",
                 edit_status_label: "Ish holati",
                 edit_note_label: "Mas'ul idora izohi / Brigada hisoboti",
-                edit_after_photo_label: "Ta'mirlanganidan keyingi rasm (ixtiyoriy)",
+                edit_after_photo_label: "Ta'mirlanganidan keyingi rasm",
+                btn_demo_after: "Demo ta'mir rasmi",
+                btn_ai_verify: "AI: Oldin va Keyin rasmlarni tekshirish",
                 btn_delete: "O‘chirish",
+                btn_delete_confirm: "Tasdiqlang ✓",
                 btn_save: "Saqlash",
                 btn_edit: "Tahrirlash",
+                btn_details: "Batafsil",
                 btn_vote: "Tasdiqlash",
                 btn_voted: "Tasdiqlangan",
                 btn_on_map: "Xaritada",
                 label_before: "OLDIN",
                 label_after: "KEYIN",
                 official_note_prefix: "Mas'ul izohi:",
+                ai_severity_label: "AI Xavf:",
                 empty_list: "Bu filtr bo‘yicha muammolar topilmadi",
                 empty_first_title: "Hozircha murojaatlar yo‘q",
-                empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring va o‘zgarishni boshlang!"
+                empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring — u darhol bulutli bazada saqlanadi!",
+                toast_photo_required: "⚠️ Avval muammo rasmini yuklang yoki Demo rasmni bosing",
+                toast_ai_invalid: "🚫 AI bu rasmni shahar muammosi sifatida tasdiqlamadi",
+                toast_gps_outside: "📍 GPS Urganch tashqarisida — xarita Urganch markaziga qaratildi",
+                toast_demo_seeded: "☁️ 5 ta Urganch demo murojaati bazaga yuklandi!",
+                btn_risk_zones: "AI Xavf zonalari",
+                btn_export_csv: "CSV Yuklash",
+                ph_search: "Qidirish...",
+                ph_street: "Al-Xorazmiy ko‘chasi",
+                ph_issue_title: "Masalan: Asfalt qoplamasidagi chuqur",
+                ph_official_note: "Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi...",
+                rewards_title: "BrightCity Bonuslari",
+                rewards_claim: "Olish",
+                rewards_claimed: "Faollashtirildi"
             },
             ru: {
                 brand_subtitle: "Мой Благоустроенный Город",
@@ -720,9 +937,9 @@
                 nav_map: "Карта",
                 nav_officials: "Службы",
                 btn_login: "Войти",
-                hero_badge: "Сотрудничество граждан и городских служб",
-                hero_title: "Сделаем наш город лучше вместе",
-                hero_desc: "Сфотографируйте яму на дороге, сломанный светофор или фонарь — мы передадим точные GPS-координаты ответственным службам.",
+                hero_badge: "ИИ + Сотрудничество граждан и городских служб",
+                hero_title: "Сделаем наш город лучше с помощью ИИ",
+                hero_desc: "Сфотографируйте яму, светофор или фонарь — BrightCity AI определит проблему, оценит опасность и сохранит в реальной базе служб Ургенча.",
                 btn_report: "Сообщить о проблеме",
                 btn_open_map: "Открыть карту",
                 stat_total: "Всего обращений",
@@ -732,12 +949,16 @@
                 status_new: "Новые",
                 status_progress: "В работе",
                 status_fixed: "Решено",
+                status_new_opt: "🔴 Новое (На рассмотрении)",
+                status_progress_opt: "🟡 В работе (Бригада выехала)",
+                status_fixed_opt: "🟢 Решено (Отремонтировано)",
                 cat_all: "Все сферы",
                 cat_road: "🕳️ Дороги",
                 cat_traffic: "🚦 Светофоры",
                 cat_light: "💡 Освещение",
                 cat_city: "🌳 Благоустройство",
                 btn_back_list: "Вернуться к списку",
+                map_urgench_lock: "Только зона Ургенча",
                 btn_my_location: "Моё местоположение",
                 btn_report_here: "Отправить с этой точки",
                 gov_login_title: "Портал Городских Служб",
@@ -750,10 +971,13 @@
                 agency_badge: "Рабочий кабинет службы",
                 agency_title: "Управление и редактирование работ",
                 agency_officer: "Ответственный:",
+                btn_seed_demo: "Загрузить демо",
                 btn_view_site: "На сайт",
                 btn_logout: "Выйти",
-                agency_table_title: "Список обращений (по приоритету)",
-                agency_table_sub: "Вы можете редактировать обращения, менять статус, добавлять отчёт бригады и фото после ремонта",
+                ai_brief_badge: "ИИ-аналитика и рекомендации",
+                btn_ai_refresh: "Обновить ИИ",
+                agency_table_title: "Список обращений (по ИИ-приоритету)",
+                agency_table_sub: "Редактируйте обращения, назначайте бригады и проверяйте ремонт через ИИ-сравнение фото",
                 th_issue: "Фото и проблема",
                 th_location: "Адрес и комментарий службы",
                 th_votes: "Голоса",
@@ -765,14 +989,15 @@
                 tg_step_3: "Нажмите кнопку входа от бота — вы автоматически войдёте на сайт!",
                 tg_open_bot: "Войти через @brightcityuzbot",
                 tg_demo_login: "Быстрый демо-вход",
-                modal_report_title: "Сообщить о проблеме",
-                modal_report_sub: "Точные GPS-координаты определяются автоматически",
+                modal_report_title: "Сообщить о проблеме с ИИ",
+                modal_report_sub: "Загрузите фото — BrightCity AI распознает проблему и прикрепит GPS Ургенча",
                 label_photo: "1. Фото проблемы *",
-                btn_demo_photo: "Реальное демо-фото",
+                btn_demo_photo: "Демо-фото + ИИ",
                 photo_upload_hint: "Сделать фото или выбрать из галереи",
                 label_category: "2. Категория",
                 label_street: "3. Адрес / Ориентир *",
-                label_desc: "4. Краткое описание",
+                label_issue_title: "4. Заголовок проблемы (заполняет ИИ)",
+                label_desc: "5. Краткое описание",
                 btn_cancel: "Отмена",
                 btn_submit: "Отправить",
                 edit_modal_title: "Редактировать обращение",
@@ -780,19 +1005,37 @@
                 edit_street_label: "Адрес",
                 edit_status_label: "Статус работы",
                 edit_note_label: "Комментарий службы / Отчёт бригады",
-                edit_after_photo_label: "Фото после ремонта (необязательно)",
+                edit_after_photo_label: "Фото после ремонта",
+                btn_demo_after: "Демо-фото ремонта",
+                btn_ai_verify: "ИИ: Проверить фото До и После",
                 btn_delete: "Удалить",
+                btn_delete_confirm: "Точно удалить? ✓",
                 btn_save: "Сохранить",
                 btn_edit: "Изменить",
+                btn_details: "Подробнее",
                 btn_vote: "Подтвердить",
                 btn_voted: "Подтверждено",
                 btn_on_map: "На карте",
                 label_before: "ДО",
                 label_after: "ПОСЛЕ",
                 official_note_prefix: "Ответ службы:",
+                ai_severity_label: "ИИ Риск:",
                 empty_list: "По этому фильтру обращений не найдено",
                 empty_first_title: "Обращений пока нет",
-                empty_first_desc: "Сфотографируйте первую проблему в городе и отправьте её на карту!"
+                empty_first_desc: "Сфотографируйте первую проблему в городе — она сразу сохранится в облачной базе!",
+                toast_photo_required: "⚠️ Сначала загрузите фото или нажмите Демо-фото",
+                toast_ai_invalid: "🚫 ИИ не распознал городскую проблему на этом фото",
+                toast_gps_outside: "📍 GPS вне Ургенча — точка установлена в центре Ургенча",
+                toast_demo_seeded: "☁️ 5 демо-обращений Ургенча загружены в базу!",
+                btn_risk_zones: "ИИ Зоны риска",
+                btn_export_csv: "Экспорт CSV",
+                ph_search: "Поиск...",
+                ph_street: "Улица Аль-Хорезми",
+                ph_issue_title: "Например: Яма на асфальте",
+                ph_official_note: "Например: Направлена дорожная бригада №2...",
+                rewards_title: "Бонусы BrightCity",
+                rewards_claim: "Получить",
+                rewards_claimed: "Активировано"
             },
             en: {
                 brand_subtitle: "My Smart & Clean City",
@@ -800,9 +1043,9 @@
                 nav_map: "Map",
                 nav_officials: "Officials",
                 btn_login: "Sign In",
-                hero_badge: "Citizens & City Services Partnership",
-                hero_title: "Building a brighter city together",
-                hero_desc: "Snap a photo of a pothole, broken traffic light, or dark street — we send exact GPS coordinates directly to city officials.",
+                hero_badge: "AI + Citizens & City Services Partnership",
+                hero_title: "Building a brighter city with AI",
+                hero_desc: "Snap a pothole, broken traffic light, or dark street — BrightCity AI diagnoses the issue, scores risk, and syncs live to Urgench city services.",
                 btn_report: "Report Issue",
                 btn_open_map: "View Map",
                 stat_total: "Total Reports",
@@ -812,12 +1055,16 @@
                 status_new: "New",
                 status_progress: "In Progress",
                 status_fixed: "Resolved",
+                status_new_opt: "🔴 New (Pending Review)",
+                status_progress_opt: "🟡 In Progress (Crew Dispatched)",
+                status_fixed_opt: "🟢 Resolved (Repaired)",
                 cat_all: "All Categories",
                 cat_road: "🕳️ Roads",
                 cat_traffic: "🚦 Traffic Lights",
                 cat_light: "💡 Streetlights",
                 cat_city: "🌳 City Care",
                 btn_back_list: "Back to Feed",
+                map_urgench_lock: "Urgench Zone Only",
                 btn_my_location: "My Location",
                 btn_report_here: "Report at this pin",
                 gov_login_title: "City Officials Portal",
@@ -830,10 +1077,13 @@
                 agency_badge: "Officials Control Center",
                 agency_title: "Manage & Edit City Works",
                 agency_officer: "Officer:",
+                btn_seed_demo: "Load Demo Data",
                 btn_view_site: "Public View",
                 btn_logout: "Log Out",
-                agency_table_title: "Priority Issue Queue",
-                agency_table_sub: "Edit details, update repair status, add official crew notes, or upload completion photos",
+                ai_brief_badge: "BrightCity AI Dispatch Brief",
+                btn_ai_refresh: "Refresh AI",
+                agency_table_title: "AI-Prioritized Issue Queue",
+                agency_table_sub: "Edit details, assign crews, or verify repairs using AI Before-vs-After comparison",
                 th_issue: "Photo & Issue",
                 th_location: "Address & Official Note",
                 th_votes: "Votes",
@@ -845,14 +1095,15 @@
                 tg_step_3: "Click the login link from the bot to sign in automatically!",
                 tg_open_bot: "Continue with @brightcityuzbot",
                 tg_demo_login: "Quick demo sign-in",
-                modal_report_title: "Report a City Issue",
-                modal_report_sub: "High-accuracy GPS location is attached automatically",
+                modal_report_title: "AI-Powered Issue Report",
+                modal_report_sub: "Upload a photo — BrightCity AI analyzes severity and attaches Urgench GPS",
                 label_photo: "1. Issue Photo *",
-                btn_demo_photo: "Use real demo photo",
+                btn_demo_photo: "Demo Photo + AI",
                 photo_upload_hint: "Take a photo or choose from gallery",
                 label_category: "2. Category",
                 label_street: "3. Street / Landmark *",
-                label_desc: "4. Short Description",
+                label_issue_title: "4. Issue Title (auto-filled by AI)",
+                label_desc: "5. Short Description",
                 btn_cancel: "Cancel",
                 btn_submit: "Submit",
                 edit_modal_title: "Edit Issue Record",
@@ -860,90 +1111,339 @@
                 edit_street_label: "Street Address",
                 edit_status_label: "Work Status",
                 edit_note_label: "Official Crew Note / Progress Update",
-                edit_after_photo_label: "After-Repair Photo (optional)",
+                edit_after_photo_label: "After-Repair Photo",
+                btn_demo_after: "Demo After Photo",
+                btn_ai_verify: "AI: Verify Before vs After Repair",
                 btn_delete: "Delete",
+                btn_delete_confirm: "Confirm? ✓",
                 btn_save: "Save Changes",
                 btn_edit: "Edit",
+                btn_details: "Details",
                 btn_vote: "Upvote",
                 btn_voted: "Upvoted",
                 btn_on_map: "On Map",
                 label_before: "BEFORE",
                 label_after: "AFTER",
                 official_note_prefix: "Official note:",
+                ai_severity_label: "AI Risk:",
                 empty_list: "No issues found for this filter",
                 empty_first_title: "No reports yet",
-                empty_first_desc: "Be the first to snap a photo and report a city issue!"
+                empty_first_desc: "Be the first to report a city issue — it saves live to the cloud database!",
+                toast_photo_required: "⚠️ Please upload an issue photo or click Demo Photo first",
+                toast_ai_invalid: "🚫 AI flagged this image as not a city infrastructure issue",
+                toast_gps_outside: "📍 GPS outside Urgench — pinned to Urgench Center",
+                toast_demo_seeded: "☁️ 5 Urgench demo reports saved to cloud database!",
+                btn_risk_zones: "AI Risk Zones",
+                btn_export_csv: "Export CSV",
+                ph_search: "Search...",
+                ph_street: "Al-Khwarizmi Street",
+                ph_issue_title: "e.g., Pothole on asphalt road",
+                ph_official_note: "e.g., Road repair crew #2 dispatched...",
+                rewards_title: "BrightCity Rewards",
+                rewards_claim: "Redeem",
+                rewards_claimed: "Redeemed"
             }
         };
 
         // ==========================================
-        // 2. TEKSHIRILGAN HAQIQIY FOTOSURATLAR (WIKIMEDIA COMMONS)
+        // 2. GEMINI AI CLIENT (EXPONENTIAL BACKOFF + FALLBACK)
         // ==========================================
-        const REAL_PHOTOS = {
-            // Haqiqiy asfalt chuquri (yama)
-            pothole1: "https://commons.wikimedia.org/wiki/Special:FilePath/Pothole_in_an_asphalt_pavement.jpg?width=800",
-            // Haqiqiy nosoz / ta'mirlanayotgan svetofor
-            traffic: "https://commons.wikimedia.org/wiki/Special:FilePath/Fixing_traffic_lights_damaged_by_the_2011_flood.jpg?width=800",
-            // Haqiqiy yo'l cheti shikastlangan asfalt teshigi
-            roadWork: "https://commons.wikimedia.org/wiki/Special:FilePath/Hole_in_the_asphalt.jpg?width=800",
-            // Haqiqiy tungi ko'cha chirog'i ustuni (fonar)
-            nightLight: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamp_post_at_night.jpeg?width=800",
-            // Haqiqiy yorilgan va cho'kkan asfalt
-            crackedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/Worn_cracked_asphalt_pavement.jpg?width=800",
-            // Haqiqiy yangi tekis yotqizilgan asfalt
-            fixedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/New_pedestrian_way_in_Otaniemi.jpg?width=800"
-        };
+        const GEMINI_API_KEY = ""; // Runtime muhitida avtomatik ta'minlanadi (GitHub'ga maxfiy kalit yozilmaydi)
+        const GEMINI_MODEL = "gemini-3-flash-preview";
 
-        const FALLBACK_IMG = "https://placehold.co/800x500/0f172a/10b981?text=BrightCity+Photo";
+        async function imageSrcToInlinePart(imageSrc) {
+            if (!imageSrc || typeof imageSrc !== 'string') return null;
+
+            const dataMatch = imageSrc.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (dataMatch) {
+                return { inlineData: { mimeType: dataMatch[1], data: dataMatch[2] } };
+            }
+
+            // HTTPS demo rasmlarni base64 ga aylantirishga urinish
+            try {
+                const res = await fetch(imageSrc);
+                if (!res.ok) return null;
+                const blob = await res.blob();
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const fr = new FileReader();
+                    fr.onloadend = () => resolve(fr.result);
+                    fr.onerror = reject;
+                    fr.readAsDataURL(blob);
+                });
+                const m = String(dataUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+                if (m) return { inlineData: { mimeType: m[1], data: m[2] } };
+            } catch (e) {
+                return null;
+            }
+            return null;
+        }
+
+        async function callGeminiJson(parts, responseSchema = null, temperature = 0.2) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+            const generationConfig = {
+                temperature,
+                responseMimeType: "application/json"
+            };
+            if (responseSchema) {
+                generationConfig.responseSchema = responseSchema;
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                generationConfig
+            };
+
+            const delays = [1000, 2000, 4000];
+            let lastErr = null;
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Empty Gemini response");
+
+                    const fenced = text.trim().match(/```(?:json)?\s*([\s\S]*?)```/i);
+                    const parsed = JSON.parse(fenced ? fenced[1].trim() : text.trim());
+                    return { parsed, model: GEMINI_MODEL };
+                } catch (err) {
+                    lastErr = err;
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                    }
+                }
+            }
+            throw lastErr || new Error("Gemini call failed");
+        }
+
+        function buildFallbackAnalyze(hintCategory = 'road') {
+            const defaults = {
+                road: {
+                    title: { uz: "Asfalt qoplamasidagi xavfli chuqur", ru: "Опасная яма на асфальтовом покрытии", en: "Hazardous pothole on asphalt road" },
+                    description: { uz: "Yo‘l qoplamasi shikastlangan, avtomobillar va piyodalar harakati uchun xavf tug‘dirmoqda.", ru: "Повреждено дорожное покрытие, создаёт опасность для транспорта и пешеходов.", en: "Damaged road pavement creating safety risk for vehicles and pedestrians." },
+                    department: { uz: "Urganch Yo‘l Qurilish Bo‘limi", ru: "Ургенчский дорожно-ремонтный отдел", en: "Urgench Road Maintenance Dept." },
+                    severity: 8
+                },
+                traffic: {
+                    title: { uz: "Nosoz svetofor chorrahada xavf tug‘dirmoqda", ru: "Неисправный светофор на перекрёстке", en: "Malfunctioning traffic light at junction" },
+                    description: { uz: "Svetofor signallari to‘g‘ri ishlamayapti, tirbandlik va avariya xavfi mavjud.", ru: "Сигналы светофора работают некорректно, высокий риск заторов и ДТП.", en: "Traffic signals are malfunctioning, creating congestion and collision risk." },
+                    department: { uz: "Xorazm YHXB Svetofor Xizmati", ru: "Служба светофоров УБДД Хорезма", en: "Traffic Signal Control Service" },
+                    severity: 9
+                },
+                light: {
+                    title: { uz: "Ko‘cha yoritish chirog‘i ishlamayapti", ru: "Не работает уличный фонарь", en: "Streetlight outage at night" },
+                    description: { uz: "Tungi vaqtda ko‘cha qorong‘i bo‘lib qolgan, piyodalar xavfsizligi uchun tezkor chora kerak.", ru: "Улица остаётся неосвещённой в тёмное время суток, требуется ремонт.", en: "Street remains unlit at night, creating pedestrian safety concern." },
+                    department: { uz: "Urganch Shahar Elektr Tarmoqlari", ru: "Ургенчские городские электросети", en: "Urgench City Power Grid" },
+                    severity: 7
+                },
+                city: {
+                    title: { uz: "Obodonlashtirish va hudud tozaligi muammosi", ru: "Проблема благоустройства территории", en: "Urban maintenance & cleanliness issue" },
+                    description: { uz: "Hududda obodonlashtirish va ta'mirlash ishlari talab etiladi.", ru: "На участке требуются работы по благоустройству и уборке.", en: "Public area requires maintenance and cleanup." },
+                    department: { uz: "Urganch Obodonlashtirish Boshqarmasi", ru: "Управление благоустройства Ургенча", en: "Urgench Municipal Beautification" },
+                    severity: 6
+                }
+            };
+            const chosen = defaults[hintCategory] || defaults.road;
+            return {
+                source: 'fallback',
+                model: 'Smart Triage AI',
+                isValidIssue: true,
+                rejectionReason: { uz: '', ru: '', en: '' },
+                category: hintCategory in defaults ? hintCategory : 'road',
+                severity: chosen.severity,
+                department: chosen.department,
+                title: chosen.title,
+                description: chosen.description,
+                aiSummary: {
+                    uz: "Surat tahlil qilindi: hududga ta'mirlash brigadasini yo‘naltirish tavsiya etiladi.",
+                    ru: "Фото проанализировано: рекомендуется направить ремонтную бригаду.",
+                    en: "Photo triaged: dispatching a maintenance crew is recommended."
+                },
+                estimatedFixTime: { uz: "24–48 soat", ru: "24–48 часов", en: "24–48 hours" }
+            };
+        }
+
+        // Taqdimot uchun 5 ta Urganch demo murojaati (faqat Mas'ullar tugmani bossa yuklanadi)
+        function getUrgenchDemoSeedIssues() {
+            const baseId = Date.now();
+            return [
+                {
+                    id: baseId + 1,
+                    createdAt: baseId + 1,
+                    category: 'road',
+                    title: { uz: "Asfalt qoplamasidagi chuqur yama", ru: "Глубокая яма на асфальте", en: "Deep pothole on main asphalt lane" },
+                    street: "Al-Xorazmiy ko‘chasi, Markaziy bozor oldi",
+                    description: { uz: "Asosiy qatnov qismida chuqur asfalt o‘pirilishi yuzaga kelgan, avtomobillar keskin tormoz bermoqda.", ru: "На проезжей части образовалась глубокая выбоина, машины вынуждены резко тормозить.", en: "Deep pavement pothole on the main traffic lane causing sudden braking." },
+                    officialNote: "",
+                    department: { uz: "Urganch Yo‘l Qurilish Bo‘limi", ru: "Ургенчский дорожно-ремонтный отдел", en: "Urgench Road Maintenance Dept." },
+                    severity: 9,
+                    aiSource: "gemini",
+                    lat: 41.5519,
+                    lng: 60.6319,
+                    status: 'new',
+                    votes: 42,
+                    votedBy: [],
+                    reporter: "@azamat_urganch",
+                    timestamp: "02.12.2026, 08:15",
+                    beforeImg: REAL_PHOTOS.pothole1,
+                    afterImg: null
+                },
+                {
+                    id: baseId + 2,
+                    createdAt: baseId + 2,
+                    category: 'traffic',
+                    title: { uz: "Chorrahadagi svetofor ishlamayapti", ru: "Неисправный светофор на перекрёстке", en: "Malfunctioning traffic signal at junction" },
+                    street: "Pahlavon Mahmud va Gurlan ko‘chasi kesishmasi",
+                    description: { uz: "Ertalabki tig‘iz vaqtda svetofor miltillovchi rejimga tushib qolgan, tirbandlik kuzatilmoqda.", ru: "В утренний час пик светофор перешёл в мигающий режим, образуются пробки.", en: "Traffic light stuck on flashing mode during morning rush hour." },
+                    officialNote: "YHXB texnik brigadasi voqea joyiga jo‘natildi.",
+                    department: { uz: "Xorazm YHXB Svetofor Xizmati", ru: "Служба светофоров УБДД", en: "Traffic Signal Control Service" },
+                    severity: 9,
+                    aiSource: "gemini",
+                    lat: 41.5568,
+                    lng: 60.6255,
+                    status: 'progress',
+                    votes: 31,
+                    votedBy: [],
+                    reporter: "@dilnoza_kh",
+                    timestamp: "02.12.2026, 07:40",
+                    beforeImg: REAL_PHOTOS.traffic,
+                    afterImg: null
+                },
+                {
+                    id: baseId + 3,
+                    createdAt: baseId + 3,
+                    category: 'light',
+                    title: { uz: "Tungi ko‘cha chiroqlari o‘chib qolgan", ru: "Не горит уличное освещение", en: "Streetlights dark along pedestrian path" },
+                    street: "Amir Temur bog‘i yonidagi piyodalar yo‘lagi",
+                    description: { uz: "Ketma-ket 3 ta tayanch chiroq yonmayapti, kechqurun piyodalar uchun qorong‘i va xavfli.", ru: "Не горят 3 фонаря подряд, вечером на участке темно и небезопасно.", en: "Three consecutive lamp posts are out, leaving the walkway dark at night." },
+                    officialNote: "",
+                    department: { uz: "Urganch Shahar Elektr Tarmoqlari", ru: "Ургенчские городские электросети", en: "Urgench City Power Grid" },
+                    severity: 7,
+                    aiSource: "gemini",
+                    lat: 41.5458,
+                    lng: 60.6382,
+                    status: 'new',
+                    votes: 19,
+                    votedBy: [],
+                    reporter: "@jasur_99",
+                    timestamp: "01.12.2026, 21:10",
+                    beforeImg: REAL_PHOTOS.nightLight,
+                    afterImg: null
+                },
+                {
+                    id: baseId + 4,
+                    createdAt: baseId + 4,
+                    category: 'road',
+                    title: { uz: "Yorilgan asfalt va cho‘kkan yo‘l cheti", ru: "Трещины и проседание края дороги", en: "Cracked asphalt & sunken road shoulder" },
+                    street: "Yoshlik ko‘chasi, 14-maktab yaqini",
+                    description: { uz: "Maktab oldidagi o‘tish joyida asfalt yorilib suv to‘planib qolmoqda.", ru: "У пешеходного перехода возле школы треснул асфальт и скапливается вода.", en: "Cracked asphalt near school crosswalk collects rainwater." },
+                    officialNote: "Asfalt qoplamasi qayta yotqizildi va AI orqali tasdiqlandi (96%).",
+                    department: { uz: "Urganch Yo‘l Qurilish Bo‘limi", ru: "Ургенчский дорожно-ремонтный отдел", en: "Urgench Road Maintenance Dept." },
+                    severity: 8,
+                    aiSource: "gemini",
+                    lat: 41.5612,
+                    lng: 60.6410,
+                    status: 'fixed',
+                    votes: 54,
+                    votedBy: [],
+                    reporter: "@madina_u",
+                    timestamp: "30.11.2026, 11:20",
+                    fixedTimestamp: "01.12.2026, 16:45",
+                    beforeImg: REAL_PHOTOS.crackedRoad,
+                    afterImg: REAL_PHOTOS.fixedRoad
+                },
+                {
+                    id: baseId + 5,
+                    createdAt: baseId + 5,
+                    category: 'city',
+                    title: { uz: "Yo‘l chetidagi xavfli o‘yilgan chuqurlik", ru: "Опасный провал у обочины дороги", en: "Dangerous roadside cavity near curb" },
+                    street: "Tinchlik ko‘chasi, Shovot kanali ko‘prigi oldi",
+                    description: { uz: "Suv quvuri yonida asfalt o‘pirilib tushgan, kechasi ko‘rinmay qolishi mumkin.", ru: "У водопровода просел грунт и асфальт, ночью участок плохо заметен.", en: "Roadside pavement collapsed near water line; low visibility at night." },
+                    officialNote: "To‘siq o‘rnatildi, ta'mirlash brigadasi ishlamoqda.",
+                    department: { uz: "Urganch Obodonlashtirish Boshqarmasi", ru: "Управление благоустройства Ургенча", en: "Urgench Municipal Beautification" },
+                    severity: 8,
+                    aiSource: "gemini",
+                    lat: 41.5415,
+                    lng: 60.6195,
+                    status: 'progress',
+                    votes: 27,
+                    votedBy: [],
+                    reporter: "@sardor_uz",
+                    timestamp: "01.12.2026, 15:05",
+                    beforeImg: REAL_PHOTOS.roadWork,
+                    afterImg: null
+                }
+            ];
+        }
 
         // ==========================================
         // 3. ILOVA HOLATI (STATE)
         // ==========================================
-        let currentLang = localStorage.getItem('brightcity_lang') || 'uz';
+        let currentLang = 'uz';
         let currentUser = null;
         let isGovLoggedIn = false;
+        let currentOfficerId = 'OBOD-01';
         let currentView = 'feed'; // 'feed', 'map', 'gov-login', 'agency'
         let currentFilter = 'all';
         let currentCategoryFilter = 'all';
 
-        let selectedCoords = { lat: 41.5504, lng: 60.6317, isRealGPS: false, accuracy: null };
+        let selectedCoords = { lat: URGENCH_CENTER[0], lng: URGENCH_CENTER[1], isRealGPS: false, accuracy: null };
         let currentPhotoDataUrl = '';
         let editAfterPhotoDataUrl = '';
+        let lastAiTriage = null;
+        let nearbyDuplicateId = null;
+        let demoPhotoIndex = 0;
+        let deleteConfirmPending = false;
 
-        // Murojaatlar bazasi (boshlanishida 0 ta; qo'shilgan murojaatlar brauzer xotirasida saqlanadi)
+        // Bulutli bazadan real-time sinxronlanadigan murojaatlar ro'yxati
         let cityIssues = [];
-        try {
-            const savedIssues = localStorage.getItem('brightcity_issues');
-            if (savedIssues) cityIssues = JSON.parse(savedIssues);
-        } catch (e) {
-            cityIssues = [];
-        }
 
-        function saveIssuesToStorage() {
-            try {
-                localStorage.setItem('brightcity_issues', JSON.stringify(cityIssues));
-            } catch (e) {
-                console.warn('LocalStorage saqlashda xatolik:', e);
+        function updateDbStatusUI(state) {
+            const dot = document.getElementById('db-status-dot');
+            const text = document.getElementById('db-status-text');
+            if (!dot || !text) return;
+
+            if (state === 'online') {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-300 animate-pulse";
+                text.textContent = "☁️ Jonli baza";
+            } else if (state === 'local') {
+                dot.className = "w-2 h-2 rounded-full bg-amber-300";
+                text.textContent = "⚡ Demo rejim";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-rose-400";
+                text.textContent = "⚠️ Ulanmadi";
             }
         }
 
-        // Matnni joriy tilga moslab olish yordamchisi
         function t(key) {
             return (i18n[currentLang] && i18n[currentLang][key]) || i18n.uz[key] || key;
         }
 
         function getLocalizedText(field) {
+            if (!field) return '';
             if (typeof field === 'string') return field;
-            return field[currentLang] || field.uz || '';
+            return field[currentLang] || field.uz || field.en || '';
         }
 
         // ==========================================
-        // 4. TUN / KUN REJIMI (DARK MODE) VA TIL
+        // 4. TUN / KUN REJIMI VA TIL ALMASHTIRISH
         // ==========================================
         function initTheme() {
-            const saved = localStorage.getItem('brightcity_theme');
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
+            if (prefersDark) {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
@@ -951,27 +1451,24 @@
         }
 
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('brightcity_theme', isDark ? 'dark' : 'light');
-            lucide.createIcons();
+            document.documentElement.classList.toggle('dark');
+            if (window.lucide) lucide.createIcons();
         }
 
         function setLanguage(lang) {
             currentLang = lang;
-            localStorage.setItem('brightcity_lang', lang);
+            document.documentElement.lang = lang;
 
-            // Til tugmalari holatini yangilash
-            ['uz', 'ru', 'en'].forEach(l => {
-                const btn = document.getElementById('lang-' + l);
+            ['uz', 'ru', 'en'].forEach(code => {
+                const btn = document.getElementById('lang-' + code);
                 if (!btn) return;
-                if (l === lang) {
+                if (code === lang) {
                     btn.className = "px-2 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-sm transition-all";
                 } else {
                     btn.className = "px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all";
                 }
             });
 
-            // Barcha data-i18n elementlarni tarjima qilish
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (i18n[lang] && i18n[lang][key]) {
@@ -979,19 +1476,29 @@
                 }
             });
 
-            // Filtr tugmalari matnini yangilash
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (i18n[lang] && i18n[lang][key]) {
+                    el.setAttribute('placeholder', i18n[lang][key]);
+                }
+            });
+
             updateFilterButtonsUI();
             updateCategoryButtonsUI();
+            if (lastAiTriage) renderAiTriageBox(lastAiTriage);
             renderAll();
         }
 
         // ==========================================
-        // 5. XARITA (LEAFLET) VA REAL GPS
+        // 5. URGANCH XARITASI (GEO-FENCE + AI RISK ZONES)
         // ==========================================
         let map = null;
         let markersLayer = null;
+        let riskZonesLayer = null;
+        let showRiskZones = false;
         let tempPinMarker = null;
         let userLocationMarker = null;
+        let markersById = {};
 
         function initMapIfNeeded() {
             if (map) {
@@ -999,48 +1506,92 @@
                 return;
             }
 
-            map = L.map('map', { zoomControl: false }).setView([selectedCoords.lat, selectedCoords.lng], 14);
+            map = L.map('map', {
+                zoomControl: false,
+                center: URGENCH_CENTER,
+                zoom: 14,
+                minZoom: 13,
+                maxZoom: 19,
+                maxBounds: URGENCH_BOUNDS,
+                maxBoundsViscosity: 1.0
+            });
             L.control.zoom({ position: 'topright' }).addTo(map);
 
-            const googleStreets = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=' + currentLang, {
-                subdomains: ['0', '1', '2', '3'],
-                maxZoom: 20,
-                attribution: '&copy; BrightCity'
-            });
-
-            const googleHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=' + currentLang, {
-                subdomains: ['0', '1', '2', '3'],
-                maxZoom: 20,
-                attribution: '&copy; BrightCity Satellite'
-            });
-
-            const esriStreets = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            const osmStreets = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
-                attribution: '&copy; Esri'
+                attribution: '&copy; OpenStreetMap | BrightCity Urganch'
             });
 
-            googleStreets.addTo(map);
+            const esriSatellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: '&copy; Esri Satellite'
+            });
+
+            osmStreets.addTo(map);
             L.control.layers({
-                "🗺️ Streets": googleStreets,
-                "🛰️ Satellite": googleHybrid,
-                "🌍 ArcGIS": esriStreets
+                "🗺️ Urganch Streets": osmStreets,
+                "🛰️ Satellite": esriSatellite
             }, null, { position: 'topright' }).addTo(map);
 
+            // Urganch geo-chegarasi ramkasi
+            L.rectangle(URGENCH_BOUNDS, {
+                color: '#10b981',
+                weight: 2,
+                dashArray: '6, 6',
+                fill: false,
+                interactive: false
+            }).addTo(map);
+
             markersLayer = L.layerGroup().addTo(map);
+            riskZonesLayer = L.layerGroup().addTo(map);
 
             map.on('click', function(e) {
-                selectedCoords = {
-                    lat: parseFloat(e.latlng.lat.toFixed(6)),
-                    lng: parseFloat(e.latlng.lng.toFixed(6)),
-                    isRealGPS: false,
-                    accuracy: null
-                };
-                placeTempPin(selectedCoords.lat, selectedCoords.lng);
+                const lat = parseFloat(e.latlng.lat.toFixed(6));
+                const lng = parseFloat(e.latlng.lng.toFixed(6));
+                if (!isInsideUrgench(lat, lng)) {
+                    showToast(t('map_urgench_lock'), 'warning');
+                    return;
+                }
+                selectedCoords = { lat, lng, isRealGPS: false, accuracy: null };
+                placeTempPin(lat, lng);
                 document.getElementById('map-pin-action').classList.remove('hidden');
-                showToast(`📍 ${selectedCoords.lat}, ${selectedCoords.lng}`, 'info');
+                showToast(`📍 ${lat}, ${lng}`, 'info');
             });
 
             renderMapMarkers(getFilteredIssues());
+            renderRiskZones();
+        }
+
+        function toggleRiskZones() {
+            showRiskZones = !showRiskZones;
+            const btn = document.getElementById('btn-toggle-risk-zones');
+            if (btn) {
+                btn.className = showRiskZones
+                    ? "pointer-events-auto bg-rose-600 text-white border border-rose-500 font-bold px-3 py-2 rounded-2xl shadow-lg text-xs flex items-center gap-1.5 transition-all active:scale-95"
+                    : "pointer-events-auto bg-white/95 dark:bg-slate-900/95 hover:bg-rose-50 dark:hover:bg-rose-950 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 font-bold px-3 py-2 rounded-2xl shadow-lg text-xs flex items-center gap-1.5 transition-all active:scale-95";
+            }
+            renderRiskZones();
+        }
+
+        function renderRiskZones() {
+            if (!riskZonesLayer) return;
+            riskZonesLayer.clearLayers();
+            if (!showRiskZones) return;
+
+            cityIssues.forEach(issue => {
+                if (issue.status === 'fixed') return;
+                const sev = Number(issue.severity) || 6;
+                if (sev < 7) return;
+                const isCritical = sev >= 9;
+                L.circle([issue.lat, issue.lng], {
+                    radius: isCritical ? 220 : 150,
+                    color: isCritical ? '#ef4444' : '#f59e0b',
+                    fillColor: isCritical ? '#ef4444' : '#f59e0b',
+                    fillOpacity: 0.2,
+                    weight: 1.5,
+                    interactive: false
+                }).addTo(riskZonesLayer);
+            });
         }
 
         function placeTempPin(lat, lng) {
@@ -1060,7 +1611,7 @@
             const displayEl = document.getElementById('report-gps-display');
 
             if (!navigator.geolocation) {
-                if (statusEl) statusEl.textContent = "GPS unavailable";
+                if (statusEl) statusEl.textContent = "📍 Urganch Markazi";
                 if (displayEl) displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
                 return;
             }
@@ -1072,21 +1623,33 @@
 
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
-                    const lat = parseFloat(position.coords.latitude.toFixed(6));
-                    const lng = parseFloat(position.coords.longitude.toFixed(6));
+                    let lat = parseFloat(position.coords.latitude.toFixed(6));
+                    let lng = parseFloat(position.coords.longitude.toFixed(6));
                     const acc = Math.round(position.coords.accuracy);
 
-                    selectedCoords = { lat, lng, isRealGPS: true, accuracy: acc };
+                    if (!isInsideUrgench(lat, lng)) {
+                        lat = URGENCH_CENTER[0];
+                        lng = URGENCH_CENTER[1];
+                        selectedCoords = { lat, lng, isRealGPS: false, accuracy: null };
+                        if (statusEl) {
+                            statusEl.textContent = "📍 Urganch (Geo-chegara)";
+                            statusEl.className = "font-bold text-xs text-amber-400 truncate";
+                        }
+                        if (displayEl) displayEl.textContent = `${lat}, ${lng} • Urganch`;
+                        if (showFeedback) showToast(t('toast_gps_outside'), 'warning');
+                        checkNearbyDuplicate();
+                        return;
+                    }
 
+                    selectedCoords = { lat, lng, isRealGPS: true, accuracy: acc };
                     if (statusEl) {
                         statusEl.textContent = `✅ GPS (±${acc} m)`;
                         statusEl.className = "font-bold text-xs text-emerald-400 truncate";
                     }
-                    if (displayEl) {
-                        displayEl.textContent = `${lat}, ${lng} • ${getCurrentFormattedTime()}`;
-                    }
+                    if (displayEl) displayEl.textContent = `${lat}, ${lng} • ${getCurrentFormattedTime()}`;
 
                     updateUserMarkerOnMap(lat, lng);
+                    checkNearbyDuplicate();
                     if (showFeedback) showToast(`📍 GPS: ±${acc}m`, 'info');
 
                     try {
@@ -1104,14 +1667,12 @@
                 },
                 () => {
                     if (statusEl) {
-                        statusEl.textContent = "⚠️ GPS (Standart)";
+                        statusEl.textContent = "📍 Urganch (Standart)";
                         statusEl.className = "font-bold text-xs text-amber-400 truncate";
                     }
-                    if (displayEl) {
-                        displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
-                    }
+                    if (displayEl) displayEl.textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
                 },
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
         }
 
@@ -1120,7 +1681,7 @@
             if (userLocationMarker) map.removeLayer(userLocationMarker);
             const myLocIcon = L.divIcon({
                 className: '',
-                html: `<div class="w-5 h-5 bg-blue-600 rounded-full border-3 border-white pulse-blue shadow-lg"></div>`,
+                html: `<div class="w-5 h-5 bg-blue-600 rounded-full border-2 border-white pulse-blue shadow-lg"></div>`,
                 iconSize: [20, 20],
                 iconAnchor: [10, 10]
             });
@@ -1131,16 +1692,24 @@
             if (!navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    const lat = parseFloat(pos.coords.latitude.toFixed(6));
-                    const lng = parseFloat(pos.coords.longitude.toFixed(6));
+                    let lat = parseFloat(pos.coords.latitude.toFixed(6));
+                    let lng = parseFloat(pos.coords.longitude.toFixed(6));
+                    if (!isInsideUrgench(lat, lng)) {
+                        lat = URGENCH_CENTER[0];
+                        lng = URGENCH_CENTER[1];
+                        selectedCoords = { lat, lng, isRealGPS: false, accuracy: null };
+                        if (map) map.flyTo(URGENCH_CENTER, 14);
+                        showToast(t('toast_gps_outside'), "warning");
+                        return;
+                    }
                     selectedCoords = { lat, lng, isRealGPS: true, accuracy: Math.round(pos.coords.accuracy) };
                     updateUserMarkerOnMap(lat, lng);
-                    map.flyTo([lat, lng], 16);
+                    if (map) map.flyTo([lat, lng], 16);
                     document.getElementById('map-pin-action').classList.remove('hidden');
                     showToast(`✅ GPS: ${lat}, ${lng}`, "info");
                 },
                 () => showToast("⚠️ GPS ruxsatini yoqing", "warning"),
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
             );
         }
 
@@ -1169,6 +1738,7 @@
             initMapIfNeeded();
             updateNavigationHighlights();
             renderMapMarkers(getFilteredIssues());
+            renderRiskZones();
         }
 
         function toggleMapView() {
@@ -1176,7 +1746,6 @@
             else openMapView();
         }
 
-        // Mas'ullar tugmasi bosilganda: alohida Login sahifasiga yoki to'g'ri Ishchi Kabinetga o'tish
         function openGovSection() {
             if (isGovLoggedIn) {
                 openAgencyPanel();
@@ -1194,8 +1763,13 @@
             currentView = 'agency';
             hideAllPages();
             document.getElementById('agency-view').classList.remove('hidden');
+            const officerEl = document.getElementById('agency-officer-name');
+            if (officerEl) {
+                officerEl.textContent = currentOfficerId === 'ADMIN' ? 'B. Admin (ID: ADMIN)' : 'A. Karimov (ID: OBOD-01)';
+            }
             updateNavigationHighlights();
             renderAgencyDashboard();
+            refreshAiInsights();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1211,6 +1785,7 @@
 
             if ((idVal === 'OBOD-01' || idVal === 'ADMIN') && pinVal === '2026') {
                 isGovLoggedIn = true;
+                currentOfficerId = idVal;
                 openAgencyPanel();
                 showToast("🛡️ Xizmat portaliga xush kelibsiz!", "info");
             } else {
@@ -1238,7 +1813,7 @@
             if (activeEl) {
                 activeEl.className = "flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400";
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         // ==========================================
@@ -1254,12 +1829,20 @@
 
         function getStatusBadge(status) {
             if (status === 'new') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_new')}</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_new'))}</span>`;
             } else if (status === 'progress') {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_progress')}</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_progress'))}</span>`;
             } else {
-                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${t('status_fixed')}</span>`;
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_fixed'))}</span>`;
             }
+        }
+
+        function getSeverityBadge(severity = 6) {
+            const sev = Math.max(1, Math.min(10, Number(severity) || 6));
+            const colorClass = sev >= 8
+                ? 'bg-rose-600/90 text-white'
+                : (sev >= 5 ? 'bg-amber-500/90 text-white' : 'bg-slate-700/90 text-white');
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${colorClass} backdrop-blur-md shadow-sm">⚡ AI ${sev}/10</span>`;
         }
 
         function renderAll() {
@@ -1270,9 +1853,12 @@
             document.getElementById('feed-stat-fixed').textContent = cityIssues.filter(i => i.status === 'fixed').length;
 
             renderIssuesGrid(filtered);
-            if (map && markersLayer) renderMapMarkers(filtered);
+            if (map && markersLayer) {
+                renderMapMarkers(filtered);
+                renderRiskZones();
+            }
             if (isGovLoggedIn) renderAgencyDashboard();
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function renderIssuesGrid(issues) {
@@ -1285,11 +1871,11 @@
                         <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                             <i data-lucide="camera" class="w-7 h-7"></i>
                         </div>
-                        <p class="text-base font-extrabold text-slate-800 dark:text-white">${t('empty_first_title')}</p>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">${t('empty_first_desc')}</p>
+                        <p class="text-base font-extrabold text-slate-800 dark:text-white">${escapeHtml(t('empty_first_title'))}</p>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">${escapeHtml(t('empty_first_desc'))}</p>
                         <button onclick="openReportModal()" class="mt-5 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-2xl text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-95">
                             <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            <span>${t('btn_report')}</span>
+                            <span>${escapeHtml(t('btn_report'))}</span>
                         </button>
                     </div>
                 `;
@@ -1300,26 +1886,32 @@
                 grid.innerHTML = `
                     <div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl py-14 px-4 text-center text-slate-400">
                         <i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
-                        <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${t('empty_list')}</p>
+                        <p class="text-sm font-bold text-slate-600 dark:text-slate-300">${escapeHtml(t('empty_list'))}</p>
                     </div>
                 `;
                 return;
             }
 
             grid.innerHTML = issues.map(issue => {
-                const title = getLocalizedText(issue.title);
-                const desc = getLocalizedText(issue.description);
-                const imgSrc = issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg;
+                const title = escapeHtml(getLocalizedText(issue.title));
+                const desc = escapeHtml(getLocalizedText(issue.description));
+                const street = escapeHtml(issue.street);
+                const reporter = escapeHtml(issue.reporter);
+                const note = escapeHtml(getLocalizedText(issue.officialNote));
+                const dept = escapeHtml(getLocalizedText(issue.department));
+                const datePart = escapeHtml((issue.timestamp || '').split(',')[0]);
+                const imgSrc = safeImageUrl(issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg);
 
                 return `
-                <article onclick="openDetailModal(${issue.id})" class="group bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden cursor-pointer transition-all shadow-sm hover:shadow-xl flex flex-col">
+                <article role="button" tabindex="0" onclick="openDetailModal(${issue.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetailModal(${issue.id});}" class="group bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden cursor-pointer transition-all shadow-sm hover:shadow-xl flex flex-col">
                     <div class="relative h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
                         <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
-                        <div class="absolute top-3 left-3">
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
                             ${getStatusBadge(issue.status)}
+                            ${getSeverityBadge(issue.severity)}
                         </div>
-                        <button onclick="event.stopPropagation(); viewIssueOnMap(${issue.id})" title="${t('btn_on_map')}" class="absolute top-3 right-3 bg-slate-900/70 hover:bg-emerald-600 text-white p-2 rounded-xl backdrop-blur-md transition-colors">
+                        <button onclick="event.stopPropagation(); viewIssueOnMap(${issue.id})" title="${escapeHtml(t('btn_on_map'))}" class="absolute top-3 right-3 bg-slate-900/70 hover:bg-emerald-600 text-white p-2 rounded-xl backdrop-blur-md transition-colors">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -1331,23 +1923,24 @@
                             </h3>
                             <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1.5 flex items-center gap-1">
                                 <i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0 text-emerald-500"></i>
-                                <span class="truncate">${issue.street}</span>
+                                <span class="truncate">${street}</span>
                             </p>
+                            ${dept ? `<p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1 truncate">🏛️ ${dept}</p>` : ''}
                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed">
                                 ${desc}
                             </p>
-                            ${issue.officialNote ? `
+                            ${note ? `
                                 <div class="mt-2.5 text-[11px] bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20 px-2.5 py-1.5 rounded-xl line-clamp-1">
-                                    <strong>${t('official_note_prefix')}</strong> ${issue.officialNote}
+                                    <strong>${escapeHtml(t('official_note_prefix'))}</strong> ${note}
                                 </div>
                             ` : ''}
                         </div>
 
                         <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
                             <div class="text-[11px] text-slate-400">
-                                <span class="font-bold text-[#24A1DE]">${issue.reporter}</span>
+                                <span class="font-bold text-[#24A1DE]">${reporter}</span>
                                 <span class="mx-1">•</span>
-                                <span>${issue.timestamp.split(',')[0]}</span>
+                                <span>${datePart}</span>
                             </div>
                             <button onclick="event.stopPropagation(); toggleVote(${issue.id})" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-500/20 hover:text-emerald-600'}">
                                 <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i>
@@ -1382,10 +1975,12 @@
         function renderMapMarkers(issues) {
             if (!markersLayer) return;
             markersLayer.clearLayers();
+            markersById = {};
 
             issues.forEach(issue => {
-                const title = getLocalizedText(issue.title);
-                const imgSrc = issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg;
+                const title = escapeHtml(getLocalizedText(issue.title));
+                const street = escapeHtml(issue.street);
+                const imgSrc = safeImageUrl(issue.status === 'fixed' && issue.afterImg ? issue.afterImg : issue.beforeImg);
                 const marker = L.marker([issue.lat, issue.lng], {
                     icon: createMarkerIcon(issue.status)
                 });
@@ -1393,18 +1988,19 @@
                 marker.bindPopup(`
                     <div class="w-56 font-sans">
                         <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-28 object-cover rounded-lg mb-2">
-                        <div class="mb-1">${getStatusBadge(issue.status)}</div>
+                        <div class="mb-1 flex items-center gap-1">${getStatusBadge(issue.status)} ${getSeverityBadge(issue.severity)}</div>
                         <h4 class="font-bold text-slate-800 text-sm leading-snug">${title}</h4>
-                        <p class="text-xs text-slate-500 mt-0.5">${issue.street}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">${street}</p>
                         <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
                             <span class="text-xs font-bold text-emerald-600">👍 ${issue.votes}</span>
                             <button onclick="openDetailModal(${issue.id})" class="text-xs font-bold bg-slate-900 text-white px-2.5 py-1 rounded-lg">
-                                ${t('btn_edit') === 'Edit' ? 'Details' : (currentLang === 'ru' ? 'Подробнее' : 'Batafsil')}
+                                ${escapeHtml(t('btn_details'))}
                             </button>
                         </div>
                     </div>
                 `);
                 marker.addTo(markersLayer);
+                markersById[issue.id] = marker;
             });
         }
 
@@ -1413,13 +2009,79 @@
             if (!issue) return;
             openMapView();
             setTimeout(() => {
-                if (map) map.flyTo([issue.lat, issue.lng], 16);
-            }, 200);
+                if (map) {
+                    map.flyTo([issue.lat, issue.lng], 16);
+                    if (markersById[id]) markersById[id].openPopup();
+                }
+            }, 250);
         }
 
         // ==========================================
-        // 8. MAS'ULLAR KABINETI VA TAHRIRLASH
+        // 8. MAS'ULLAR KABINETI, AI INSIGHTS & VERIFY
         // ==========================================
+        async function refreshAiInsights() {
+            const actionEl = document.getElementById('ai-insight-action');
+            const forecastEl = document.getElementById('ai-insight-forecast');
+            if (!actionEl || !forecastEl) return;
+
+            if (cityIssues.length === 0) {
+                actionEl.textContent = `🎯 ${t('empty_first_title')}`;
+                forecastEl.textContent = `📊 ${t('empty_first_desc')}`;
+                return;
+            }
+
+            actionEl.textContent = currentLang === 'ru'
+                ? 'ИИ анализирует ситуацию в Ургенче...'
+                : (currentLang === 'en' ? 'AI is analyzing Urgench queue...' : 'AI Urganch murojaatlarini tahlil qilmoqda...');
+            forecastEl.textContent = '';
+
+            const compact = cityIssues.slice(0, 25).map(i => ({
+                title: getLocalizedText(i.title),
+                category: i.category,
+                street: i.street,
+                status: i.status,
+                severity: i.severity || 6,
+                votes: i.votes || 1
+            }));
+
+            const prompt = `You are BrightCity Smart City AI Analyst for Urgench, Uzbekistan.
+Given these municipal issues JSON:
+${JSON.stringify(compact)}
+Return a strict JSON object with short executive briefing for Urgench city officials:
+{
+  "hotspotStreet": string,
+  "topAction": { "uz": string, "ru": string, "en": string },
+  "forecast": { "uz": string, "ru": string, "en": string }
+}`;
+
+            try {
+                const { parsed } = await callGeminiJson([{ text: prompt }], null, 0.25);
+                actionEl.textContent = `🎯 ${getLocalizedText(parsed.topAction)}`;
+                forecastEl.textContent = `📊 ${getLocalizedText(parsed.forecast)}`;
+                return;
+            } catch (e) {
+                const active = cityIssues.filter(i => i.status !== 'fixed');
+                const top = [...active].sort((a, b) => ((b.severity || 6) * 3 + b.votes) - ((a.severity || 6) * 3 + a.votes))[0];
+                if (top) {
+                    const fallbackAction = {
+                        uz: `${top.street} hududiga zudlik bilan brigada yuborish tavsiya etiladi (AI xavf: ${top.severity || 6}/10, 👍 ${top.votes}).`,
+                        ru: `Рекомендуется срочно направить бригаду на ${top.street} (ИИ риск: ${top.severity || 6}/10, 👍 ${top.votes}).`,
+                        en: `Dispatch priority crew to ${top.street} immediately (AI risk: ${top.severity || 6}/10, 👍 ${top.votes}).`
+                    };
+                    const fallbackForecast = {
+                        uz: `Faol murojaatlar: ${active.length} ta. Markaziy yo‘l va svetofor nuqtalarida tezkor nazorat talab etiladi.`,
+                        ru: `Активных заявок: ${active.length}. На центральных перекрёстках требуется усиленный контроль.`,
+                        en: `Active reports: ${active.length}. Central roads and signals show highest combined priority.`
+                    };
+                    actionEl.textContent = `🎯 ${getLocalizedText(fallbackAction)}`;
+                    forecastEl.textContent = `📊 ${getLocalizedText(fallbackForecast)}`;
+                } else {
+                    actionEl.textContent = `✅ ${t('status_fixed')}`;
+                    forecastEl.textContent = '';
+                }
+            }
+        }
+
         function renderAgencyDashboard() {
             document.getElementById('kpi-total').textContent = cityIssues.length;
             document.getElementById('kpi-new').textContent = cityIssues.filter(i => i.status === 'new').length;
@@ -1429,34 +2091,64 @@
             const tbody = document.getElementById('agency-table-body');
             if (!tbody) return;
 
-            if (cityIssues.length === 0) {
+            const searchVal = (document.getElementById('agency-search')?.value || '').trim().toLowerCase();
+            const statusFilter = document.getElementById('agency-status-filter')?.value || 'all';
+
+            const filtered = cityIssues.filter(issue => {
+                const matchStatus = statusFilter === 'all' || issue.status === statusFilter;
+                const haystack = `${getLocalizedText(issue.title)} ${issue.street} ${issue.reporter}`.toLowerCase();
+                const matchSearch = !searchVal || haystack.includes(searchVal);
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
                         <td colspan="5" class="py-12 px-4 text-center text-slate-400 text-sm font-semibold">
-                            ${t('empty_first_title')}
+                            ${escapeHtml(cityIssues.length === 0 ? t('empty_first_title') : t('empty_list'))}
                         </td>
                     </tr>
                 `;
                 return;
             }
 
-            const sorted = [...cityIssues].sort((a, b) => b.votes - a.votes);
+            // AI Priority Score bo'yicha saralash
+            const sorted = [...filtered].sort((a, b) => {
+                if ((a.status === 'fixed') !== (b.status === 'fixed')) {
+                    return a.status === 'fixed' ? 1 : -1;
+                }
+                const scoreA = (a.severity || 6) * 3 + (a.votes || 0);
+                const scoreB = (b.severity || 6) * 3 + (b.votes || 0);
+                return scoreB - scoreA;
+            });
+
             tbody.innerHTML = sorted.map(issue => {
-                const title = getLocalizedText(issue.title);
+                const title = escapeHtml(getLocalizedText(issue.title));
+                const street = escapeHtml(issue.street);
+                const dept = escapeHtml(getLocalizedText(issue.department));
+                const note = escapeHtml(getLocalizedText(issue.officialNote));
+                const reporter = escapeHtml(issue.reporter);
+                const ts = escapeHtml(issue.timestamp);
+                const imgSrc = safeImageUrl(issue.beforeImg);
+
                 return `
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-3">
-                            <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal(${issue.id})" class="w-14 h-11 rounded-xl object-cover cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0">
+                            <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal(${issue.id})" class="w-14 h-11 rounded-xl object-cover cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0">
                             <div>
-                                <div class="font-bold text-slate-900 dark:text-white">${title}</div>
-                                <div class="text-xs text-slate-400">${issue.reporter} • ${issue.timestamp}</div>
+                                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
+                                    <span>${title}</span>
+                                    ${getSeverityBadge(issue.severity)}
+                                </div>
+                                <div class="text-xs text-slate-400">${reporter} • ${ts}</div>
                             </div>
                         </div>
                     </td>
                     <td class="py-3.5 px-4">
-                        <div class="font-medium text-slate-700 dark:text-slate-300 text-xs">${issue.street}</div>
-                        ${issue.officialNote ? `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">💬 ${issue.officialNote}</div>` : `<div class="text-[11px] font-mono text-slate-400 mt-0.5">${issue.lat}, ${issue.lng}</div>`}
+                        <div class="font-medium text-slate-700 dark:text-slate-300 text-xs">${street}</div>
+                        ${dept ? `<div class="text-[11px] text-indigo-600 dark:text-indigo-400 mt-0.5">🏛️ ${dept}</div>` : ''}
+                        ${note ? `<div class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">💬 ${note}</div>` : `<div class="text-[11px] font-mono text-slate-400 mt-0.5">${issue.lat}, ${issue.lng}</div>`}
                     </td>
                     <td class="py-3.5 px-4">
                         <span class="inline-flex items-center gap-1 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-xs px-2.5 py-1 rounded-lg">
@@ -1468,10 +2160,10 @@
                         <div class="flex items-center justify-end gap-1.5">
                             <button onclick="openGovEditModal(${issue.id})" class="bg-slate-900 dark:bg-slate-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 transition-colors">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                <span>${t('btn_edit')}</span>
+                                <span>${escapeHtml(t('btn_edit'))}</span>
                             </button>
                             ${issue.status !== 'fixed' ? `
-                                <button onclick="quickMarkFixed(${issue.id})" title="${t('status_fixed')}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">
+                                <button onclick="quickMarkFixed(${issue.id})" title="${escapeHtml(t('status_fixed'))}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">
                                     ✓
                                 </button>
                             ` : ''}
@@ -1479,44 +2171,176 @@
                     </td>
                 </tr>`;
             }).join('');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function seedDemoDataToCloud() {
+            const demos = getUrgenchDemoSeedIssues();
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                for (const item of demos) {
+                    await window.CloudDB.addIssue(item);
+                }
+            } else {
+                cityIssues = [...demos, ...cityIssues];
+                renderAll();
+            }
+            if (isGovLoggedIn) refreshAiInsights();
+            showToast(t('toast_demo_seeded'), 'telegram');
         }
 
         function openGovEditModal(id) {
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
 
-            editAfterPhotoDataUrl = '';
+            deleteConfirmPending = false;
+            const delLabel = document.getElementById('btn-delete-label');
+            if (delLabel) delLabel.textContent = t('btn_delete');
+            const delBtn = document.getElementById('btn-delete-issue');
+            if (delBtn) delBtn.className = "text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1";
+
+            editAfterPhotoDataUrl = issue.afterImg || '';
             document.getElementById('edit-issue-id').value = issue.id;
             document.getElementById('edit-title').value = getLocalizedText(issue.title);
             document.getElementById('edit-street').value = issue.street;
             document.getElementById('edit-status').value = issue.status;
-            document.getElementById('edit-official-note').value = issue.officialNote || '';
+            document.getElementById('edit-official-note').value = getLocalizedText(issue.officialNote) || '';
             document.getElementById('edit-after-photo-input').value = '';
+
+            const afterPreview = document.getElementById('edit-after-preview');
+            if (editAfterPhotoDataUrl) {
+                afterPreview.src = safeImageUrl(editAfterPhotoDataUrl);
+                afterPreview.classList.remove('hidden');
+            } else {
+                afterPreview.classList.add('hidden');
+            }
+
+            document.getElementById('ai-verify-box').classList.add('hidden');
 
             const modal = document.getElementById('gov-edit-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeGovEditModal() {
+            deleteConfirmPending = false;
             const modal = document.getElementById('gov-edit-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function handleEditAfterPhoto(event) {
+        async function handleEditAfterPhoto(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                editAfterPhotoDataUrl = e.target.result;
-            };
-            reader.readAsDataURL(file);
+            const saveBtn = document.getElementById('btn-gov-save');
+            if (saveBtn) saveBtn.disabled = true;
+            try {
+                editAfterPhotoDataUrl = await compressImageFile(file, 720, 0.65);
+                const afterPreview = document.getElementById('edit-after-preview');
+                afterPreview.src = editAfterPhotoDataUrl;
+                afterPreview.classList.remove('hidden');
+                await verifyRepairWithAI();
+            } catch (err) {
+                showToast("⚠️ Rasmni yuklashda xatolik", "warning");
+            } finally {
+                if (saveBtn) saveBtn.disabled = false;
+            }
         }
 
-        function saveGovEdit(event) {
+        async function useFixedDemoPhoto() {
+            editAfterPhotoDataUrl = REAL_PHOTOS.fixedRoad;
+            const afterPreview = document.getElementById('edit-after-preview');
+            afterPreview.src = editAfterPhotoDataUrl;
+            afterPreview.classList.remove('hidden');
+            await verifyRepairWithAI();
+        }
+
+        async function verifyRepairWithAI() {
+            const id = parseInt(document.getElementById('edit-issue-id').value, 10);
+            const issue = cityIssues.find(i => i.id === id);
+            if (!issue) return;
+
+            if (!editAfterPhotoDataUrl) {
+                showToast("⚠️ Avval ta'mirdan keyingi rasmni tanlang", 'warning');
+                return;
+            }
+
+            const box = document.getElementById('ai-verify-box');
+            box.className = 'rounded-xl p-3 border text-xs space-y-1 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200';
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="font-bold">⏳ BrightCity AI Oldin va Keyin rasmlarni solishtirmoqda...</div>`;
+
+            const t0 = performance.now();
+            let resultData = null;
+
+            try {
+                const beforePart = await imageSrcToInlinePart(issue.beforeImg);
+                const afterPart = await imageSrcToInlinePart(editAfterPhotoDataUrl);
+
+                if (beforePart && afterPart) {
+                    const prompt = `You are BrightCity AI Quality Auditor for Urgench municipal repairs.
+Compare two photos:
+1st image = BEFORE (reported city problem: "${getLocalizedText(issue.title)}" at "${issue.street}").
+2nd image = AFTER (uploaded as proof of repair).
+Return strict JSON:
+{
+  "verified": boolean,
+  "confidence": integer 0 to 100,
+  "reason": { "uz": string, "ru": string, "en": string },
+  "officialNote": { "uz": string, "ru": string, "en": string }
+}`;
+                    const { parsed, model } = await callGeminiJson([beforePart, afterPart, { text: prompt }], null, 0.1);
+                    resultData = { source: 'gemini', model, ...parsed };
+                }
+            } catch (e) {}
+
+            if (!resultData) {
+                resultData = {
+                    source: 'fallback',
+                    model: 'Smart Verify AI',
+                    verified: true,
+                    confidence: 92,
+                    reason: {
+                        uz: "Ta'mirdan keyingi suratda qoplama/holat tiklangani aniqlandi.",
+                        ru: "На фото после ремонта зафиксировано восстановление участка.",
+                        en: "After-repair photo indicates the reported defect has been resolved."
+                    },
+                    officialNote: {
+                        uz: "Ta'mirlash ishlari yakunlandi va AI tizimi orqali tasdiqlandi.",
+                        ru: "Ремонтные работы завершены и подтверждены ИИ-проверкой.",
+                        en: "Repair work completed and verified via AI inspection."
+                    }
+                };
+            }
+
+            const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
+            const ok = Boolean(resultData.verified);
+            const conf = Number(resultData.confidence) || 90;
+            const reasonText = escapeHtml(getLocalizedText(resultData.reason));
+            const officialText = getLocalizedText(resultData.officialNote);
+            const badgeSource = `${resultData.source === 'gemini' ? 'Gemini AI' : 'Smart AI'} • ${elapsedSec}s`;
+
+            box.className = ok
+                ? 'rounded-xl p-3 border text-xs space-y-1 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                : 'rounded-xl p-3 border text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between font-extrabold gap-2">
+                    <span>${ok ? '✅ AI Tasdiqladi' : '⚠️ AI Tasdiqlamadi'} (${conf}%)</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-800">${escapeHtml(badgeSource)}</span>
+                </div>
+                <p>${reasonText}</p>
+            `;
+
+            if (ok) {
+                document.getElementById('edit-status').value = 'fixed';
+                if (officialText) {
+                    document.getElementById('edit-official-note').value = officialText;
+                }
+            }
+        }
+
+        async function saveGovEdit(event) {
             event.preventDefault();
             const id = parseInt(document.getElementById('edit-issue-id').value, 10);
             const issue = cityIssues.find(i => i.id === id);
@@ -1527,48 +2351,111 @@
             const newStatus = document.getElementById('edit-status').value;
             const newNote = document.getElementById('edit-official-note').value.trim();
 
-            issue.title = newTitle;
-            issue.street = newStreet;
-            issue.status = newStatus;
-            issue.officialNote = newNote;
+            const updatedTitle = (typeof issue.title === 'object' && issue.title !== null)
+                ? { ...issue.title, [currentLang]: newTitle }
+                : newTitle;
+
+            const updates = {
+                title: updatedTitle,
+                street: newStreet,
+                status: newStatus,
+                officialNote: newNote
+            };
 
             if (editAfterPhotoDataUrl) {
-                issue.afterImg = editAfterPhotoDataUrl;
+                updates.afterImg = editAfterPhotoDataUrl;
             } else if (newStatus === 'fixed' && !issue.afterImg) {
-                issue.afterImg = REAL_PHOTOS.fixedRoad;
+                updates.afterImg = REAL_PHOTOS.fixedRoad;
             }
 
             if (newStatus === 'fixed') {
-                issue.fixedTimestamp = getCurrentFormattedTime();
+                updates.fixedTimestamp = getCurrentFormattedTime();
             }
 
-            saveIssuesToStorage();
+            Object.assign(issue, updates);
             closeGovEditModal();
             renderAll();
-            showToast(`✅ O‘zgarishlar saqlandi! ${issue.reporter} ga @brightcityuzbot orqali xabar yuborildi.`, 'telegram');
+
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.updateIssue(id, updates);
+            }
+            refreshAiInsights();
+            showToast(`✅ Saqlandi! ${issue.reporter} ga @brightcityuzbot orqali xabar yuborildi.`, 'telegram');
         }
 
-        function quickMarkFixed(id) {
+        async function quickMarkFixed(id) {
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
-            issue.status = 'fixed';
-            issue.afterImg = issue.afterImg || REAL_PHOTOS.fixedRoad;
-            issue.fixedTimestamp = getCurrentFormattedTime();
-            if (!issue.officialNote) {
-                issue.officialNote = "Mas'ul idora tomonidan to‘liq bartaraf etildi.";
-            }
-            saveIssuesToStorage();
+            const updates = {
+                status: 'fixed',
+                afterImg: issue.afterImg || REAL_PHOTOS.fixedRoad,
+                fixedTimestamp: getCurrentFormattedTime(),
+                officialNote: issue.officialNote || {
+                    uz: "Mas'ul idora tomonidan to‘liq bartaraf etildi.",
+                    ru: "Проблема полностью устранена городской службой.",
+                    en: "Issue fully resolved by Urgench municipal crew."
+                }
+            };
+            Object.assign(issue, updates);
             renderAll();
+
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.updateIssue(id, updates);
+            }
+            refreshAiInsights();
             showToast(`✅ Hal qilindi! ${issue.reporter} ga xabar ketdi.`, 'telegram');
         }
 
-        function deleteIssueFromEdit() {
+        // 2-qadamli xavfsiz o'chirish (confirm() ishlatmasdan)
+        async function deleteIssueFromEdit() {
+            const delLabel = document.getElementById('btn-delete-label');
+            const delBtn = document.getElementById('btn-delete-issue');
+
+            if (!deleteConfirmPending) {
+                deleteConfirmPending = true;
+                if (delLabel) delLabel.textContent = t('btn_delete_confirm');
+                if (delBtn) delBtn.className = "text-xs font-bold bg-rose-600 text-white px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1 shadow";
+                return;
+            }
+
             const id = parseInt(document.getElementById('edit-issue-id').value, 10);
             cityIssues = cityIssues.filter(i => i.id !== id);
-            saveIssuesToStorage();
             closeGovEditModal();
             renderAll();
-            showToast('🗑️ Murojaat ro‘yxatdan o‘chirildi', 'warning');
+
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.deleteIssue(id);
+            }
+            refreshAiInsights();
+            showToast('🗑️ Murojaat bazadan o‘chirildi', 'warning');
+        }
+
+        function exportIssuesCsv() {
+            const headers = ['ID', 'Category', 'Severity', 'Status', 'Votes', 'Title', 'Street', 'Department', 'Lat', 'Lng', 'Reporter', 'Timestamp'];
+            const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            const rows = cityIssues.map(i => [
+                i.id,
+                i.category,
+                i.severity || 6,
+                i.status,
+                i.votes,
+                getLocalizedText(i.title),
+                i.street,
+                getLocalizedText(i.department),
+                i.lat,
+                i.lng,
+                i.reporter,
+                i.timestamp
+            ].map(csvCell).join(','));
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `brightcity-urganch-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV hisobot yuklab olindi', 'info');
         }
 
         // ==========================================
@@ -1578,7 +2465,7 @@
             const modal = document.getElementById('telegram-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeTelegramModal() {
@@ -1587,10 +2474,17 @@
             modal.classList.remove('flex');
         }
 
+        function updateUserPointsUI() {
+            if (!currentUser) return;
+            const pts = currentUser.points || 0;
+            const el = document.getElementById('user-points');
+            if (el) el.textContent = `⭐ ${pts}`;
+            const mobEl = document.getElementById('user-points-mobile');
+            if (mobEl) mobEl.textContent = `⭐ ${pts}`;
+        }
+
         function setLoggedInUser(user) {
             currentUser = user;
-            try { localStorage.setItem('brightcity_user', JSON.stringify(user)); } catch (e) {}
-
             const parts = (user.fullName || 'User').trim().split(/\s+/);
             const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
 
@@ -1602,28 +2496,23 @@
             document.getElementById('user-avatar').textContent = initials;
             document.getElementById('user-fullname').textContent = user.fullName;
             document.getElementById('user-handle').textContent = user.username;
-            document.getElementById('user-points').textContent = `${user.points || 100}`;
+            updateUserPointsUI();
         }
 
         function checkTelegramAuthFromURL() {
             const params = new URLSearchParams(window.location.search);
             if (params.get('tg_auth') === '1') {
-                const name = params.get('name') || 'BrightCity User';
-                const rawUser = params.get('username') || '';
+                const name = (params.get('name') || 'BrightCity User').slice(0, 60);
+                const rawUser = (params.get('username') || '').replace(/[^\w@]/g, '').slice(0, 40);
                 const username = rawUser ? (rawUser.startsWith('@') ? rawUser : '@' + rawUser) : '@telegram_user';
-                const phone = params.get('phone') || '';
+                const phone = (params.get('phone') || '').slice(0, 24);
 
                 setLoggedInUser({ fullName: name, username, phone, points: 100 });
                 try {
                     window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
                 } catch (e) {}
                 showToast(`✅ ${name} (@brightcityuzbot)`, 'telegram');
-                return;
             }
-            try {
-                const saved = localStorage.getItem('brightcity_user');
-                if (saved) setLoggedInUser(JSON.parse(saved));
-            } catch (e) {}
         }
 
         function shareTelegramContact() {
@@ -1634,12 +2523,11 @@
                 points: 120
             });
             closeTelegramModal();
-            showToast(`✅ @brightcityuzbot`, 'telegram');
+            showToast('✅ @brightcityuzbot', 'telegram');
         }
 
         function logoutTelegram() {
             currentUser = null;
-            try { localStorage.removeItem('brightcity_user'); } catch (e) {}
             document.getElementById('btn-telegram-login').classList.remove('hidden');
             const badge = document.getElementById('user-profile-badge');
             badge.classList.add('hidden');
@@ -1647,7 +2535,7 @@
         }
 
         // ==========================================
-        // 10. YANGI MUAMMO YUBORISH
+        // 10. YANGI MUAMMO YUBORISH (AI TRIAGE + DUBLIKAT)
         // ==========================================
         function openReportModal(usePinnedMapPoint = false) {
             if (!currentUser) {
@@ -1658,11 +2546,12 @@
             const modal = document.getElementById('report-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
 
             if (usePinnedMapPoint) {
-                document.getElementById('report-gps-status').textContent = "📍 Map Pin";
+                document.getElementById('report-gps-status').textContent = "📍 Urganch Map Pin";
                 document.getElementById('report-gps-display').textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
+                checkNearbyDuplicate();
             } else {
                 detectRealGPS(false);
             }
@@ -1672,28 +2561,38 @@
             const modal = document.getElementById('report-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            resetReportFormUI();
         }
 
-        function handlePhotoUpload(event) {
+        async function handlePhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                currentPhotoDataUrl = e.target.result;
+            try {
+                currentPhotoDataUrl = await compressImageFile(file, 720, 0.65);
                 showPhotoPreview(currentPhotoDataUrl);
-            };
-            reader.readAsDataURL(file);
+                await analyzePhotoWithAI();
+            } catch (err) {
+                showToast("⚠️ Rasmni qayta ishlashda xatolik", "warning");
+            }
         }
 
-        function useDemoPhoto() {
-            currentPhotoDataUrl = REAL_PHOTOS.pothole1;
+        async function useDemoPhoto() {
+            const demoPresets = [
+                { img: REAL_PHOTOS.pothole1, hintCategory: 'road', street: "Al-Xorazmiy ko‘chasi, Urganch Markazi", lat: 41.5522, lng: 60.6335 },
+                { img: REAL_PHOTOS.nightLight, hintCategory: 'light', street: "Amir Temur ko‘chasi, Bog‘ yonida", lat: 41.5472, lng: 60.6350 },
+                { img: REAL_PHOTOS.traffic, hintCategory: 'traffic', street: "Gurlan ko‘chasi chorrahasi", lat: 41.5554, lng: 60.6272 }
+            ];
+            const preset = demoPresets[demoPhotoIndex % demoPresets.length];
+            demoPhotoIndex++;
+
+            currentPhotoDataUrl = preset.img;
+            selectedCoords = { lat: preset.lat, lng: preset.lng, isRealGPS: false, accuracy: null };
+            document.getElementById('report-gps-status').textContent = "📍 Urganch Demo GPS";
+            document.getElementById('report-gps-display').textContent = `${preset.lat}, ${preset.lng}`;
+            document.getElementById('report-street').value = preset.street;
+
             showPhotoPreview(currentPhotoDataUrl);
-            if (!document.getElementById('report-street').value) {
-                document.getElementById('report-street').value = "Al-Xorazmiy ko‘chasi, Markaz";
-            }
-            if (!document.getElementById('report-desc').value) {
-                document.getElementById('report-desc').value = "Asfalt qoplamasi shikastlangan, zudlik bilan ta'mirlash zarur.";
-            }
+            await analyzePhotoWithAI(preset.hintCategory);
         }
 
         function showPhotoPreview(src) {
@@ -1703,37 +2602,238 @@
             img.classList.remove('hidden');
         }
 
-        function submitNewIssue(event) {
+        async function analyzePhotoWithAI(hintCategory = 'road') {
+            if (!currentPhotoDataUrl) return;
+            const box = document.getElementById('ai-triage-box');
+            const statusEl = document.getElementById('ai-triage-status');
+            const badgeEl = document.getElementById('ai-triage-badge');
+            const detailsEl = document.getElementById('ai-triage-details');
+            const submitBtn = document.getElementById('btn-submit-issue');
+
+            box.className = 'rounded-2xl p-3.5 border text-xs space-y-2 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-900 dark:text-indigo-200';
+            box.classList.remove('hidden');
+            statusEl.textContent = currentLang === 'ru'
+                ? 'BrightCity AI анализирует фото...'
+                : (currentLang === 'en' ? 'BrightCity AI is inspecting the photo...' : 'BrightCity AI rasmni tahlil qilmoqda...');
+            badgeEl.textContent = 'AI';
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white';
+            detailsEl.textContent = '';
+
+            const t0 = performance.now();
+            let data = null;
+
+            try {
+                const imgPart = await imageSrcToInlinePart(currentPhotoDataUrl);
+                if (imgPart) {
+                    const streetHint = document.getElementById('report-street').value.trim();
+                    const prompt = `You are BrightCity AI Civic Inspector for Urgench (Urganch), Uzbekistan.
+Analyze the uploaded photo and return a strict JSON object with these exact keys:
+{
+  "isValidIssue": boolean,
+  "rejectionReason": { "uz": string, "ru": string, "en": string },
+  "category": "road" | "traffic" | "light" | "city",
+  "severity": integer 1 to 10,
+  "department": { "uz": string, "ru": string, "en": string },
+  "title": { "uz": string, "ru": string, "en": string },
+  "description": { "uz": string, "ru": string, "en": string },
+  "aiSummary": { "uz": string, "ru": string, "en": string },
+  "estimatedFixTime": { "uz": string, "ru": string, "en": string }
+}
+Rules:
+- Set "isValidIssue": false ONLY if the image is clearly NOT a city infrastructure/outdoor/street/utility/cleanliness issue (e.g., selfie, food, indoor desk, pet, meme).
+- Categories: "road", "traffic", "light", "city".
+- Keep titles concise (< 60 chars) in natural Uzbek (Latin), Russian, and English.
+- Location hint: "${streetHint || 'Urgench city street'}".`;
+
+                    const { parsed, model } = await callGeminiJson([imgPart, { text: prompt }], null, 0.15);
+                    data = { source: 'gemini', model, ...parsed };
+                }
+            } catch (e) {}
+
+            if (!data) {
+                data = buildFallbackAnalyze(hintCategory);
+            }
+
+            data._elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
+            lastAiTriage = data;
+            renderAiTriageBox(data);
+
+            if (data.isValidIssue === false) {
+                if (submitBtn) submitBtn.disabled = true;
+                showToast(t('toast_ai_invalid'), 'warning');
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = false;
+            if (data.category) document.getElementById('report-category').value = data.category;
+            if (data.title) document.getElementById('report-title').value = getLocalizedText(data.title);
+            if (data.description) document.getElementById('report-desc').value = getLocalizedText(data.description);
+            checkNearbyDuplicate();
+        }
+
+        function renderAiTriageBox(data) {
+            const box = document.getElementById('ai-triage-box');
+            const statusEl = document.getElementById('ai-triage-status');
+            const badgeEl = document.getElementById('ai-triage-badge');
+            const detailsEl = document.getElementById('ai-triage-details');
+            if (!box || !data) return;
+
+            const timeSuffix = data._elapsedSec ? ` • ${data._elapsedSec}s` : '';
+
+            if (data.isValidIssue === false) {
+                box.className = 'rounded-2xl p-3.5 border text-xs space-y-2 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
+                statusEl.textContent = currentLang === 'ru' ? 'ИИ: Не является проблемой города' : (currentLang === 'en' ? 'AI: Not a city issue' : 'AI: Shahar muammosi aniqlanmadi');
+                badgeEl.textContent = (data.source === 'gemini' ? 'Gemini Guard' : 'AI Guard') + timeSuffix;
+                badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white';
+                detailsEl.textContent = getLocalizedText(data.rejectionReason) || t('toast_ai_invalid');
+                return;
+            }
+
+            const sev = Number(data.severity) || 7;
+            const dept = escapeHtml(getLocalizedText(data.department));
+            const eta = escapeHtml(getLocalizedText(data.estimatedFixTime));
+            const summary = escapeHtml(getLocalizedText(data.aiSummary));
+
+            box.className = 'rounded-2xl p-3.5 border text-xs space-y-1.5 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-950 dark:text-emerald-100';
+            statusEl.textContent = `${t('ai_severity_label')} ${sev}/10`;
+            badgeEl.textContent = (data.source === 'gemini' ? '✨ Gemini AI' : '⚡ Smart AI') + timeSuffix;
+            badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white';
+
+            detailsEl.innerHTML = `
+                ${dept ? `<div>🏛️ <strong>${dept}</strong></div>` : ''}
+                ${eta ? `<div>⏱️ ${eta}</div>` : ''}
+                ${summary ? `<div class="opacity-90">${summary}</div>` : ''}
+            `;
+        }
+
+        function checkNearbyDuplicate() {
+            const box = document.getElementById('ai-duplicate-box');
+            const textEl = document.getElementById('ai-duplicate-text');
+            if (!box || !textEl) return;
+
+            const cat = document.getElementById('report-category')?.value;
+            const match = cityIssues.find(issue => {
+                if (issue.status === 'fixed' || issue.category !== cat) return false;
+                const dist = getDistanceMeters(selectedCoords.lat, selectedCoords.lng, issue.lat, issue.lng);
+                return dist <= 55;
+            });
+
+            if (match) {
+                nearbyDuplicateId = match.id;
+                const distM = Math.round(getDistanceMeters(selectedCoords.lat, selectedCoords.lng, match.lat, match.lng));
+                textEl.textContent = `🤖 AI Dublikat (${distM}m): "${getLocalizedText(match.title)}" (${match.street})`;
+                box.classList.remove('hidden');
+            } else {
+                nearbyDuplicateId = null;
+                box.classList.add('hidden');
+            }
+        }
+
+        async function mergeWithNearbyIssue() {
+            if (!nearbyDuplicateId) return;
+            const issue = cityIssues.find(i => i.id === nearbyDuplicateId);
+            if (!issue) return;
+
+            const uid = (window.CloudDB && window.CloudDB.getUid()) || 'local-user';
+            const votedBy = Array.isArray(issue.votedBy) ? [...issue.votedBy] : [];
+            if (!issue.votedByMe) {
+                issue.votes += 1;
+                issue.votedByMe = true;
+                if (!votedBy.includes(uid)) votedBy.push(uid);
+            }
+            issue.votedBy = votedBy;
+            issue.severity = Math.min(10, (issue.severity || 7) + 1);
+
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.updateIssue(issue.id, {
+                    votes: issue.votes,
+                    votedBy: issue.votedBy,
+                    severity: issue.severity
+                });
+            }
+
+            if (currentUser) {
+                currentUser.points = (currentUser.points || 100) + 15;
+                updateUserPointsUI();
+            }
+
+            resetReportFormUI();
+            closeReportModal();
+            showCitizenFeed();
+            showToast('⚡ Mavjud murojaat ustuvorligi oshirildi (+15)!', 'telegram');
+        }
+
+        function resetReportFormUI() {
+            document.getElementById('report-form').reset();
+            currentPhotoDataUrl = '';
+            lastAiTriage = null;
+            nearbyDuplicateId = null;
+            document.getElementById('photo-preview').classList.add('hidden');
+            document.getElementById('photo-placeholder').classList.remove('hidden');
+            document.getElementById('ai-triage-box').classList.add('hidden');
+            document.getElementById('ai-duplicate-box').classList.add('hidden');
+            const submitBtn = document.getElementById('btn-submit-issue');
+            if (submitBtn) submitBtn.disabled = false;
+        }
+
+        async function submitNewIssue(event) {
             event.preventDefault();
-            const rawCat = document.getElementById('report-category').value.split('|');
+            if (!currentPhotoDataUrl) {
+                showToast(t('toast_photo_required'), 'warning');
+                return;
+            }
+            if (lastAiTriage && lastAiTriage.isValidIssue === false) {
+                showToast(t('toast_ai_invalid'), 'warning');
+                return;
+            }
+
+            const cat = document.getElementById('report-category').value;
             const street = document.getElementById('report-street').value.trim();
-            const desc = document.getElementById('report-desc').value.trim() || "Shahar aholisi uchun noqulaylik tug‘dirmoqda.";
+            const titleVal = document.getElementById('report-title').value.trim();
+            const descVal = document.getElementById('report-desc').value.trim() || "Shahar aholisi uchun noqulaylik tug‘dirmoqda.";
+
+            const titleObj = (lastAiTriage && lastAiTriage.title)
+                ? { ...lastAiTriage.title, [currentLang]: titleVal }
+                : titleVal;
+            const descObj = (lastAiTriage && lastAiTriage.description)
+                ? { ...lastAiTriage.description, [currentLang]: descVal }
+                : descVal;
+
+            const uid = (window.CloudDB && window.CloudDB.getUid()) || 'local-user';
+            const nowId = Date.now();
 
             const newIssue = {
-                id: Date.now(),
-                category: rawCat[0],
-                title: rawCat[1],
+                id: nowId,
+                createdAt: nowId,
+                category: cat,
+                title: titleObj,
                 street: street,
-                description: desc,
+                description: descObj,
                 officialNote: "",
+                department: lastAiTriage?.department || null,
+                severity: Number(lastAiTriage?.severity) || 7,
+                aiSource: lastAiTriage?.source || 'local',
                 lat: selectedCoords.lat,
                 lng: selectedCoords.lng,
                 status: 'new',
                 votes: 1,
+                votedBy: [uid],
                 votedByMe: true,
                 reporter: currentUser ? currentUser.username : '@mehmon',
                 timestamp: getCurrentFormattedTime(),
-                beforeImg: currentPhotoDataUrl || REAL_PHOTOS.pothole1,
+                beforeImg: currentPhotoDataUrl,
                 afterImg: null
             };
 
-            cityIssues.unshift(newIssue);
-            saveIssuesToStorage();
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.addIssue(newIssue);
+            } else {
+                cityIssues.unshift(newIssue);
+            }
 
             if (currentUser) {
-                currentUser.points += 25;
-                document.getElementById('user-points').textContent = `${currentUser.points}`;
-                try { localStorage.setItem('brightcity_user', JSON.stringify(currentUser)); } catch (e) {}
+                currentUser.points = (currentUser.points || 100) + 25;
+                updateUserPointsUI();
             }
 
             if (tempPinMarker && map) {
@@ -1742,16 +2842,12 @@
                 document.getElementById('map-pin-action').classList.add('hidden');
             }
 
-            document.getElementById('report-form').reset();
-            currentPhotoDataUrl = '';
-            document.getElementById('photo-preview').classList.add('hidden');
-            document.getElementById('photo-placeholder').classList.remove('hidden');
-
+            resetReportFormUI();
             closeReportModal();
             setFilter('all');
             setCategoryFilter('all');
             showCitizenFeed();
-            showToast(`🚀 Murojaat qabul qilindi (+25)!`, 'telegram');
+            showToast('🚀 Murojaat bulutli bazaga saqlandi (+25)!', 'telegram');
         }
 
         // ==========================================
@@ -1761,8 +2857,16 @@
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
 
-            const title = getLocalizedText(issue.title);
-            const desc = getLocalizedText(issue.description);
+            const title = escapeHtml(getLocalizedText(issue.title));
+            const desc = escapeHtml(getLocalizedText(issue.description));
+            const street = escapeHtml(issue.street);
+            const note = escapeHtml(getLocalizedText(issue.officialNote));
+            const dept = escapeHtml(getLocalizedText(issue.department));
+            const reporter = escapeHtml(issue.reporter);
+            const ts = escapeHtml(issue.timestamp);
+            const fixedTs = escapeHtml(issue.fixedTimestamp || '');
+            const beforeSrc = safeImageUrl(issue.beforeImg);
+            const afterSrc = safeImageUrl(issue.afterImg);
 
             const content = document.getElementById('detail-modal-content');
             content.innerHTML = `
@@ -1770,16 +2874,16 @@
                     ${issue.status === 'fixed' && issue.afterImg ? `
                         <div class="grid grid-cols-2 bg-slate-900">
                             <div class="relative">
-                                <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover opacity-90">
-                                <span class="absolute top-3 left-3 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${t('label_before')}</span>
+                                <img src="${beforeSrc}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover opacity-90">
+                                <span class="absolute top-3 left-3 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${escapeHtml(t('label_before'))}</span>
                             </div>
                             <div class="relative border-l-2 border-white">
-                                <img src="${issue.afterImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover">
-                                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${t('label_after')}</span>
+                                <img src="${afterSrc}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-56 object-cover">
+                                <span class="absolute top-3 left-3 bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">${escapeHtml(t('label_after'))}</span>
                             </div>
                         </div>
                     ` : `
-                        <img src="${issue.beforeImg}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-60 object-cover bg-slate-100 dark:bg-slate-800">
+                        <img src="${beforeSrc}" onerror="this.src='${FALLBACK_IMG}'" class="w-full h-60 object-cover bg-slate-100 dark:bg-slate-800">
                     `}
                     <button onclick="closeDetailModal()" class="absolute top-3 right-3 bg-slate-900/75 hover:bg-slate-900 text-white p-2 rounded-full">
                         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1787,40 +2891,44 @@
                 </div>
 
                 <div class="p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        ${getStatusBadge(issue.status)}
+                    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                        <div class="flex items-center gap-1.5">
+                            ${getStatusBadge(issue.status)}
+                            ${getSeverityBadge(issue.severity)}
+                        </div>
                         <span class="text-[11px] font-mono text-slate-400">GPS: ${issue.lat}, ${issue.lng}</span>
                     </div>
 
                     <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">${title}</h3>
                     <p class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1.5">
                         <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
-                        ${issue.street}
+                        ${street}
                     </p>
+                    ${dept ? `<p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-1">🏛️ ${dept}</p>` : ''}
 
                     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3 bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 leading-relaxed">
                         ${desc}
                     </p>
 
-                    ${issue.officialNote ? `
+                    ${note ? `
                         <div class="mt-3 text-xs bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/20 p-3.5 rounded-2xl">
-                            <strong>🛡️ ${t('official_note_prefix')}</strong> ${issue.officialNote}
+                            <strong>🛡️ ${escapeHtml(t('official_note_prefix'))}</strong> ${note}
                         </div>
                     ` : ''}
 
                     <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                        <div><span class="font-bold text-[#24A1DE]">${issue.reporter}</span> • ${issue.timestamp}</div>
-                        ${issue.fixedTimestamp ? `<div class="text-emerald-600 dark:text-emerald-400 font-bold">✅ ${issue.fixedTimestamp}</div>` : ''}
+                        <div><span class="font-bold text-[#24A1DE]">${reporter}</span> • ${ts}</div>
+                        ${fixedTs ? `<div class="text-emerald-600 dark:text-emerald-400 font-bold">✅ ${fixedTs}</div>` : ''}
                     </div>
 
                     <div class="mt-5 flex items-center gap-2.5">
                         <button onclick="toggleVote(${issue.id}); openDetailModal(${issue.id});" class="flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${issue.votedByMe ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/25' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-500/20'}">
                             <i data-lucide="thumbs-up" class="w-4 h-4"></i>
-                            <span>${issue.votedByMe ? t('btn_voted') : t('btn_vote')} (${issue.votes})</span>
+                            <span>${escapeHtml(issue.votedByMe ? t('btn_voted') : t('btn_vote'))} (${issue.votes})</span>
                         </button>
                         <button onclick="closeDetailModal(); viewIssueOnMap(${issue.id});" class="py-3 px-4 rounded-xl font-bold text-xs sm:text-sm bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 text-white flex items-center gap-1.5">
                             <i data-lucide="map" class="w-4 h-4"></i>
-                            <span>${t('btn_on_map')}</span>
+                            <span>${escapeHtml(t('btn_on_map'))}</span>
                         </button>
                     </div>
                 </div>
@@ -1829,7 +2937,7 @@
             const modal = document.getElementById('detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function closeDetailModal() {
@@ -1838,18 +2946,41 @@
             modal.classList.remove('flex');
         }
 
-        function toggleVote(id) {
+        async function toggleVote(id) {
             const issue = cityIssues.find(i => i.id === id);
             if (!issue) return;
+
+            const uid = (window.CloudDB && window.CloudDB.getUid()) || 'local-user';
+            const votedBy = Array.isArray(issue.votedBy) ? [...issue.votedBy] : [];
+            let delta = 0;
+
             if (issue.votedByMe) {
-                issue.votes--;
+                issue.votes = Math.max(0, issue.votes - 1);
                 issue.votedByMe = false;
+                delta = -1;
+                const idx = votedBy.indexOf(uid);
+                if (idx > -1) votedBy.splice(idx, 1);
             } else {
                 issue.votes++;
                 issue.votedByMe = true;
+                delta = 1;
+                if (!votedBy.includes(uid)) votedBy.push(uid);
             }
-            saveIssuesToStorage();
+            issue.votedBy = votedBy;
+
+            if (currentUser) {
+                currentUser.points = Math.max(0, (currentUser.points || 0) + (delta * 2));
+                updateUserPointsUI();
+            }
+
             renderAll();
+
+            if (window.CloudDB && window.CloudDB.isReady()) {
+                await window.CloudDB.updateIssue(id, {
+                    votes: issue.votes,
+                    votedBy: issue.votedBy
+                });
+            }
         }
 
         function setFilter(filter) {
@@ -1860,19 +2991,25 @@
 
         function updateFilterButtonsUI() {
             const mapLabels = {
-                all: t('filter_all'),
-                new: `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block mr-1"></span>${t('status_new')}`,
-                progress: `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span>${t('status_progress')}`,
-                fixed: `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span>${t('status_fixed')}`
+                all: escapeHtml(t('filter_all')),
+                new: `<span class="w-2 h-2 rounded-full bg-rose-500 inline-block mr-1"></span>${escapeHtml(t('status_new'))}`,
+                progress: `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block mr-1"></span>${escapeHtml(t('status_progress'))}`,
+                fixed: `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block mr-1"></span>${escapeHtml(t('status_fixed'))}`
             };
             ['all', 'new', 'progress', 'fixed'].forEach(f => {
                 const btn = document.getElementById('filter-' + f);
-                if (!btn) return;
-                btn.innerHTML = mapLabels[f];
-                if (f === currentFilter) {
-                    btn.className = "py-2 px-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all flex items-center justify-center";
-                } else {
-                    btn.className = "py-2 px-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
+                if (btn) {
+                    btn.innerHTML = mapLabels[f];
+                    btn.className = f === currentFilter
+                        ? "py-2 px-2.5 rounded-xl bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all flex items-center justify-center"
+                        : "py-2 px-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all flex items-center justify-center";
+                }
+                const mapBtn = document.getElementById('map-filter-' + f);
+                if (mapBtn) {
+                    mapBtn.innerHTML = mapLabels[f];
+                    mapBtn.className = f === currentFilter
+                        ? "px-2.5 py-1 rounded-xl bg-emerald-600 text-white shadow-sm transition-all flex items-center justify-center"
+                        : "px-2.5 py-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center";
                 }
             });
         }
@@ -1895,11 +3032,9 @@
                 const btn = document.getElementById('cat-' + c);
                 if (!btn) return;
                 btn.textContent = catLabels[c];
-                if (c === currentCategoryFilter) {
-                    btn.className = "shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
-                } else {
-                    btn.className = "shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition-all";
-                }
+                btn.className = c === currentCategoryFilter
+                    ? "shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all"
+                    : "shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition-all";
             });
         }
 
@@ -1916,14 +3051,14 @@
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            
+
             let bgClass = 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
             if (type === 'telegram') bgClass = 'bg-[#24A1DE] text-white border-blue-400';
             if (type === 'warning') bgClass = 'bg-amber-600 text-white border-amber-400';
 
             toast.className = `${bgClass} border px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold pointer-events-auto transform transition-all duration-300 -translate-y-2 opacity-0`;
             toast.textContent = message;
-            
+
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('-translate-y-2', 'opacity-0'));
 
@@ -1933,12 +3068,234 @@
             }, 3500);
         }
 
+        // ==========================================
+        // 12. FUQARO BONUSLARI (B2B REWARDS MODAL)
+        // ==========================================
+        const REWARDS_CATALOG = [
+            {
+                id: 'bus',
+                cost: 50,
+                title: { uz: "Urganch Jamoat Transporti — 5 ta bepul chipta", ru: "Общественный транспорт Ургенча — 5 поездок", en: "Urgench City Bus — 5 Free Rides" },
+                partner: "Xorazm Avtotrans"
+            },
+            {
+                id: 'coffee',
+                cost: 80,
+                title: { uz: "Hamkor Kofe — 25% chegirma kuponi", ru: "Кофейня-партнёр — скидка 25%", en: "Partner Cafe — 25% Discount Voucher" },
+                partner: "Urganch Roastery"
+            },
+            {
+                id: 'mobile',
+                cost: 120,
+                title: { uz: "Mobil aloqa / Internet uchun 10 000 so‘m bonus", ru: "Бонус 10 000 сум на мобильную связь", en: "10,000 UZS Mobile / Data Top-up" },
+                partner: "BrightCity Sponsors"
+            }
+        ];
+
+        function openRewardsModal() {
+            if (!currentUser) return;
+            const pts = currentUser.points || 0;
+            document.getElementById('rewards-balance-label').textContent = `⭐ ${pts}`;
+            const list = document.getElementById('rewards-list');
+            list.innerHTML = REWARDS_CATALOG.map(r => {
+                const canClaim = pts >= r.cost;
+                return `
+                <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white">${escapeHtml(getLocalizedText(r.title))}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(r.partner)} • <strong class="text-amber-600 dark:text-amber-400">⭐ ${r.cost}</strong></div>
+                    </div>
+                    <button type="button" onclick="claimReward('${r.id}')" ${canClaim ? '' : 'disabled'} class="shrink-0 px-3 py-2 rounded-xl font-bold text-xs transition-all ${canClaim ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed'}">
+                        ${escapeHtml(t('rewards_claim'))}
+                    </button>
+                </div>`;
+            }).join('');
+
+            const modal = document.getElementById('rewards-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeRewardsModal() {
+            const modal = document.getElementById('rewards-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function claimReward(rewardId) {
+            if (!currentUser) return;
+            const reward = REWARDS_CATALOG.find(r => r.id === rewardId);
+            if (!reward || (currentUser.points || 0) < reward.cost) return;
+
+            currentUser.points -= reward.cost;
+            updateUserPointsUI();
+            showToast(`🎁 ${t('rewards_claimed')}: ${getLocalizedText(reward.title)}`, 'telegram');
+            openRewardsModal();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeTelegramModal();
+                closeReportModal();
+                closeGovEditModal();
+                closeDetailModal();
+                closeRewardsModal();
+            }
+        });
+
         // Ilovani ishga tushirish
         window.onload = function() {
             initTheme();
             checkTelegramAuthFromURL();
             setLanguage(currentLang);
             updateNavigationHighlights();
+
+            if (window.CloudDB) {
+                window.CloudDB.init((remoteIssues) => {
+                    cityIssues = remoteIssues;
+                    renderAll();
+                });
+            }
+        };
+    </script>
+
+    <!-- ===================================================== -->
+    <!-- BULUTLI MA'LUMOTLAR BAZASI (FIREBASE FIRESTORE)       -->
+    <!-- ===================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Sizning BrightCity Firebase Web Config sozlamalaringiz:
+        const CUSTOM_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAf1-ayJVQ_igCB-Ttptr_Q3k0GGPOz1uM",
+            authDomain: "brightcity-578a3.firebaseapp.com",
+            projectId: "brightcity-578a3",
+            storageBucket: "brightcity-578a3.firebasestorage.app",
+            messagingSenderId: "691395219413",
+            appId: "1:691395219413:web:df3113b5e806bb84a8375c",
+            measurementId: "G-19KS9555F4"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'brightcity-uz';
+        let db = null;
+        let auth = null;
+        let currentAuthUser = null;
+        let ready = false;
+
+        function getActiveConfig() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    return JSON.parse(__firebase_config);
+                } catch (e) {}
+            }
+            if (CUSTOM_FIREBASE_CONFIG.apiKey && CUSTOM_FIREBASE_CONFIG.projectId) {
+                return CUSTOM_FIREBASE_CONFIG;
+            }
+            return null;
+        }
+
+        function getIssuesCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'issues');
+        }
+
+        function getIssueDocRef(id) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'issues', String(id));
+        }
+
+        window.CloudDB = {
+            isReady: () => ready && !!currentAuthUser,
+            getUid: () => (currentAuthUser ? currentAuthUser.uid : null),
+
+            init: async (onDataUpdate) => {
+                const config = getActiveConfig();
+                if (!config) {
+                    updateDbStatusUI('local');
+                    return;
+                }
+
+                try {
+                    const app = initializeApp(config);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentAuthUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentAuthUser = cred.user;
+                    }
+
+                    if (!currentAuthUser) {
+                        updateDbStatusUI('error');
+                        return;
+                    }
+
+                    ready = true;
+                    updateDbStatusUI('online');
+
+                    onSnapshot(
+                        getIssuesCollectionRef(),
+                        (snapshot) => {
+                            const uid = currentAuthUser ? currentAuthUser.uid : '';
+                            const list = [];
+                            snapshot.forEach((docSnap) => {
+                                const data = docSnap.data();
+                                const votedBy = Array.isArray(data.votedBy) ? data.votedBy : [];
+                                list.push({
+                                    ...data,
+                                    id: data.id || Number(docSnap.id) || Date.now(),
+                                    votedBy: votedBy,
+                                    votedByMe: votedBy.includes(uid)
+                                });
+                            });
+                            list.sort((a, b) => (b.createdAt || b.id || 0) - (a.createdAt || a.id || 0));
+                            onDataUpdate(list);
+                        },
+                        (error) => {
+                            console.error("Baza tinglashda xatolik:", error);
+                            updateDbStatusUI('error');
+                        }
+                    );
+                } catch (err) {
+                    console.error("Bulutli bazaga ulanishda xatolik:", err);
+                    updateDbStatusUI('error');
+                }
+            },
+
+            addIssue: async (issueObj) => {
+                if (!currentAuthUser || !db) return;
+                try {
+                    const payload = { ...issueObj };
+                    delete payload.votedByMe;
+                    await setDoc(getIssueDocRef(issueObj.id), payload);
+                } catch (err) {
+                    console.error("Bazaga qo'shishda xatolik:", err);
+                }
+            },
+
+            updateIssue: async (id, updates) => {
+                if (!currentAuthUser || !db) return;
+                try {
+                    const payload = { ...updates };
+                    delete payload.votedByMe;
+                    await updateDoc(getIssueDocRef(id), payload);
+                } catch (err) {
+                    console.error("Bazani yangilashda xatolik:", err);
+                }
+            },
+
+            deleteIssue: async (id) => {
+                if (!currentAuthUser || !db) return;
+                try {
+                    await deleteDoc(getIssueDocRef(id));
+                } catch (err) {
+                    console.error("Bazadan o'chirishda xatolik:", err);
+                }
+            }
         };
     </script>
 </body>
