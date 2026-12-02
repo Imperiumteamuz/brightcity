@@ -21,8 +21,8 @@ from telebot import types
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
 GEMINI_MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
     "gemini-3.8-flash",
     "gemini-flash-latest",
 ]
@@ -108,7 +108,7 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=14) as resp:
+                    with urllib.request.urlopen(req, timeout=10) as resp:
                         resp_body = resp.read()
                         self.send_response(resp.status)
                         self._send_cors_headers()
