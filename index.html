@@ -107,8 +107,8 @@
             </div>
         </div>
 
-        <!-- O'ng tomon: Til, Tun rejimi, Xarita, Kirish, Mas'ullar -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <!-- O'ng tomon: Til, AI Key, Tun rejimi, Xarita, Kirish, Mas'ullar -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
             <!-- Til tanlash (UZ / RU / EN) -->
             <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
                 <button onclick="setLanguage('uz')" id="lang-uz" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">UZ</button>
@@ -116,8 +116,14 @@
                 <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg text-[11px] font-bold transition-all">EN</button>
             </div>
 
+            <!-- AI API Kalit Sozlamalari -->
+            <button onclick="openAiConfigModal()" id="btn-ai-config" title="AI API Key" class="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950 text-slate-700 dark:text-indigo-300 border border-slate-200/80 dark:border-slate-700 text-[11px] font-bold transition-all active:scale-95">
+                <span id="ai-key-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="hidden sm:inline">AI</span>
+            </button>
+
             <!-- Tun / Kun rejimi tugmasi -->
-            <button onclick="toggleTheme()" id="btn-theme-toggle" title="Tun / Kun rejimi" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
+            <button onclick="toggleTheme()" id="btn-theme-toggle" title="Theme" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
                 <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                 <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
             </button>
@@ -148,7 +154,7 @@
                         <span id="user-points" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline">⭐ 100</span>
                     </div>
                 </div>
-                <button onclick="logoutTelegram()" title="Chiqish" class="text-slate-400 hover:text-rose-500 p-1">
+                <button onclick="logoutTelegram()" title="Log out" class="text-slate-400 hover:text-rose-500 p-1">
                     <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
@@ -739,22 +745,60 @@
         </div>
     </div>
 
+    <!-- ===================================================== -->
+    <!-- MODAL 6: AI API KALIT SOZLAMALARI (LOCALSTORAGE)      -->
+    <!-- ===================================================== -->
+    <div id="ai-config-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAiConfigModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+            <div class="bg-gradient-to-r from-indigo-600 to-emerald-600 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="font-extrabold text-sm">BrightCity AI Engine</h3>
+                        <p id="ai-config-provider-status" class="text-[11px] text-white/90">Gemini / GitHub Models</p>
+                    </div>
+                </div>
+                <button onclick="closeAiConfigModal()" class="text-white/80 hover:text-white p-1">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveAiKeyFromModal(event)" class="p-5 space-y-3.5 text-xs">
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                    Kalit faqat sizning brauzeringizda (<code class="font-mono">localStorage</code>) saqlanadi va GitHub repoga yozilmaydi. <strong>Gemini API Key</strong> yoki <strong>GitHub Models Token</strong> (<code class="font-mono">ghp_</code> / <code class="font-mono">github_pat_</code>) kiritishingiz mumkin.
+                </p>
+                <input id="ai-key-input" type="password" placeholder="Gemini API key yoki GitHub token..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="clearAiKey()" class="text-rose-600 font-bold hover:underline">Tozalash</button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeAiConfigModal()" class="px-3 py-2 rounded-xl font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" data-i18n="btn_cancel">Bekor qilish</button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl">Saqlash</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- TOAST XABARNOMALAR -->
     <div id="toast-container" class="fixed top-20 right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw] sm:max-w-sm"></div>
 
     <script>
         // ==========================================
-        // 0. XAVFSIZLIK, GEO-CHEGARA VA RASM SIQISH
+        // 0. XAVFSIZLIK, GEO-CHEGARA VA RASM SIFATI NAZORATI
         // ==========================================
-        const FALLBACK_IMG = "https://placehold.co/640x400/0f172a/10b981?text=BrightCity+Urganch";
+        const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">' +
+            '<rect width="800" height="500" fill="#0f172a"/>' +
+            '<text x="400" y="250" fill="#10b981" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">BrightCity Urganch</text>' +
+            '</svg>'
+        );
 
         const REAL_PHOTOS = {
-            pothole1: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Pothole_in_asphalt.jpg/640px-Pothole_in_asphalt.jpg",
-            traffic: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Broken_traffic_light.jpg/640px-Broken_traffic_light.jpg",
-            nightLight: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Street_light_at_night.jpg/640px-Street_light_at_night.jpg",
-            crackedRoad: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Cracked_asphalt_road.jpg/640px-Cracked_asphalt_road.jpg",
-            roadWork: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Pothole_road_damage.jpg/640px-Pothole_road_damage.jpg",
-            fixedRoad: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/New_asphalt_road.jpg/640px-New_asphalt_road.jpg"
+            pothole1: "https://commons.wikimedia.org/wiki/Special:FilePath/Pothole_in_an_asphalt_pavement.jpg?width=800",
+            traffic: "https://commons.wikimedia.org/wiki/Special:FilePath/Fixing_traffic_lights_damaged_by_the_2011_flood.jpg?width=800",
+            roadWork: "https://commons.wikimedia.org/wiki/Special:FilePath/Hole_in_the_asphalt.jpg?width=800",
+            nightLight: "https://commons.wikimedia.org/wiki/Special:FilePath/Lamp_post_at_night.jpeg?width=800",
+            crackedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/Worn_cracked_asphalt_pavement.jpg?width=800",
+            fixedRoad: "https://commons.wikimedia.org/wiki/Special:FilePath/New_pedestrian_way_in_Otaniemi.jpg?width=800"
         };
 
         // Urganch shahri geo-chegarasi (faqat Urganch hududi)
@@ -797,7 +841,7 @@
         }
 
         // Firestore hujjat limiti (1MB) uchun rasmlarni yengil siqish
-        function compressImageFile(file, maxWidth = 720, quality = 0.65) {
+        function compressImageFile(file, maxWidth = 720, quality = 0.68) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('File read error'));
@@ -818,6 +862,53 @@
                     img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
+            });
+        }
+
+        // Qop-qorong'i, bo'sh yoki bir xil rangli rasmlarni AI'ga yubormasdan aniqlash
+        function inspectImageQuality(dataUrl) {
+            return new Promise((resolve) => {
+                if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+                    resolve({ ok: true, meanLuma: 128, stdDev: 40 });
+                    return;
+                }
+                const img = new Image();
+                img.onerror = () => resolve({ ok: false, reason: 'corrupt' });
+                img.onload = function() {
+                    const size = 64;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, size, size);
+                    const pixels = ctx.getImageData(0, 0, size, size).data;
+                    const count = size * size;
+                    let sum = 0;
+                    const lumas = new Float32Array(count);
+
+                    for (let i = 0; i < count; i++) {
+                        const p = i * 4;
+                        const luma = 0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2];
+                        lumas[i] = luma;
+                        sum += luma;
+                    }
+                    const mean = sum / count;
+                    let varianceSum = 0;
+                    for (let i = 0; i < count; i++) {
+                        const diff = lumas[i] - mean;
+                        varianceSum += diff * diff;
+                    }
+                    const stdDev = Math.sqrt(varianceSum / count);
+
+                    if (mean < 16) {
+                        resolve({ ok: false, reason: 'too_dark', meanLuma: mean, stdDev });
+                    } else if (stdDev < 9) {
+                        resolve({ ok: false, reason: 'blank_or_uniform', meanLuma: mean, stdDev });
+                    } else {
+                        resolve({ ok: true, meanLuma: mean, stdDev });
+                    }
+                };
+                img.src = dataUrl;
             });
         }
 
@@ -919,6 +1010,9 @@
                 empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring — u darhol bulutli bazada saqlanadi!",
                 toast_photo_required: "⚠️ Avval muammo rasmini yuklang yoki Demo rasmni bosing",
                 toast_ai_invalid: "🚫 AI bu rasmni shahar muammosi sifatida tasdiqlamadi",
+                err_too_dark: "Rasm juda qorong‘i (kamera yopilgan yoki yorug‘lik yo‘q). Iltimos, yorug‘ va aniq rasm yuklang.",
+                err_blank_uniform: "Rasm bo‘sh yoki bir xil rangli (obyekt ko‘rinmayapti). Haqiqiy ko‘cha muammosini rasmga oling.",
+                err_no_ai_key: "AI API kalit kiritilmagan. Tepadagi 'AI' tugmasini bosib Gemini kaliti yoki GitHub tokenini kiriting.",
                 toast_gps_outside: "📍 GPS Urganch tashqarisida — xarita Urganch markaziga qaratildi",
                 toast_demo_seeded: "☁️ 5 ta Urganch demo murojaati bazaga yuklandi!",
                 btn_risk_zones: "AI Xavf zonalari",
@@ -1025,6 +1119,9 @@
                 empty_first_desc: "Сфотографируйте первую проблему в городе — она сразу сохранится в облачной базе!",
                 toast_photo_required: "⚠️ Сначала загрузите фото или нажмите Демо-фото",
                 toast_ai_invalid: "🚫 ИИ не распознал городскую проблему на этом фото",
+                err_too_dark: "Фото слишком тёмное (закрыта камера или нет света). Загрузите чёткое светлое фото.",
+                err_blank_uniform: "Фото пустое или однотонное (объект не виден). Снимите реальную уличную проблему.",
+                err_no_ai_key: "Не задан API-ключ ИИ. Нажмите кнопку 'AI' сверху и введите ключ Gemini или токен GitHub.",
                 toast_gps_outside: "📍 GPS вне Ургенча — точка установлена в центре Ургенча",
                 toast_demo_seeded: "☁️ 5 демо-обращений Ургенча загружены в базу!",
                 btn_risk_zones: "ИИ Зоны риска",
@@ -1131,6 +1228,9 @@
                 empty_first_desc: "Be the first to report a city issue — it saves live to the cloud database!",
                 toast_photo_required: "⚠️ Please upload an issue photo or click Demo Photo first",
                 toast_ai_invalid: "🚫 AI flagged this image as not a city infrastructure issue",
+                err_too_dark: "Photo is too dark (covered lens or no light). Please upload a clear, well-lit photo.",
+                err_blank_uniform: "Photo appears blank or uniform with no visible object. Snap a real city issue.",
+                err_no_ai_key: "AI API key not configured. Click 'AI' in the top bar to paste a Gemini key or GitHub token.",
                 toast_gps_outside: "📍 GPS outside Urgench — pinned to Urgench Center",
                 toast_demo_seeded: "☁️ 5 Urgench demo reports saved to cloud database!",
                 btn_risk_zones: "AI Risk Zones",
@@ -1146,10 +1246,82 @@
         };
 
         // ==========================================
-        // 2. GEMINI AI CLIENT (EXPONENTIAL BACKOFF + FALLBACK)
+        // 2. AI CLIENT (GEMINI + GITHUB MODELS, NO FAKE HALLUCINATION)
         // ==========================================
-        const GEMINI_API_KEY = ""; // Runtime muhitida avtomatik ta'minlanadi (GitHub'ga maxfiy kalit yozilmaydi)
-        const GEMINI_MODEL = "gemini-3-flash-preview";
+        const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
+        const AI_KEY_STORAGE = "brightcity_ai_key";
+
+        function getStoredAiKey() {
+            try {
+                return (localStorage.getItem(AI_KEY_STORAGE) || "").trim();
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function isGitHubToken(key) {
+            return /^(ghp_|github_pat_|gho_|ghu_)/.test(key);
+        }
+
+        function updateAiKeyBadgeUI() {
+            const key = getStoredAiKey();
+            const dot = document.getElementById('ai-key-dot');
+            const status = document.getElementById('ai-config-provider-status');
+            if (dot) {
+                dot.className = key
+                    ? "w-2 h-2 rounded-full bg-emerald-500"
+                    : "w-2 h-2 rounded-full bg-amber-400";
+            }
+            if (status) {
+                status.textContent = !key
+                    ? "Not configured (click to add key)"
+                    : (isGitHubToken(key) ? "Connected: GitHub Models (GPT-4o-mini)" : "Connected: Google Gemini Vision");
+            }
+        }
+
+        function checkAiKeyFromURL() {
+            try {
+                const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+                const query = new URLSearchParams(window.location.search);
+                const key = (hash.get('aikey') || query.get('aikey') || '').trim();
+                if (key) {
+                    localStorage.setItem(AI_KEY_STORAGE, key);
+                    window.history.replaceState({}, document.title, window.location.origin + window.location.pathname);
+                }
+            } catch (e) {}
+            updateAiKeyBadgeUI();
+        }
+
+        function openAiConfigModal() {
+            document.getElementById('ai-key-input').value = getStoredAiKey();
+            updateAiKeyBadgeUI();
+            const modal = document.getElementById('ai-config-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeAiConfigModal() {
+            const modal = document.getElementById('ai-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveAiKeyFromModal(event) {
+            event.preventDefault();
+            const val = document.getElementById('ai-key-input').value.trim();
+            try { localStorage.setItem(AI_KEY_STORAGE, val); } catch (e) {}
+            updateAiKeyBadgeUI();
+            closeAiConfigModal();
+            showToast(val ? '✅ AI kalit saqlandi' : 'AI kalit o‘chirildi', 'info');
+        }
+
+        function clearAiKey() {
+            try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
+            document.getElementById('ai-key-input').value = '';
+            updateAiKeyBadgeUI();
+            showToast('AI kalit tozalandi', 'info');
+        }
 
         async function imageSrcToInlinePart(imageSrc) {
             if (!imageSrc || typeof imageSrc !== 'string') return null;
@@ -1159,7 +1331,6 @@
                 return { inlineData: { mimeType: dataMatch[1], data: dataMatch[2] } };
             }
 
-            // HTTPS demo rasmlarni base64 ga aylantirishga urinish
             try {
                 const res = await fetch(imageSrc);
                 if (!res.ok) return null;
@@ -1178,102 +1349,99 @@
             return null;
         }
 
-        async function callGeminiJson(parts, responseSchema = null, temperature = 0.2) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-            const generationConfig = {
-                temperature,
-                responseMimeType: "application/json"
-            };
-            if (responseSchema) {
-                generationConfig.responseSchema = responseSchema;
+        function extractJsonStrict(rawText) {
+            const trimmed = (rawText || '').trim();
+            if (!trimmed) throw new Error('Empty AI response');
+            const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+            return JSON.parse(fenced ? fenced[1].trim() : trimmed);
+        }
+
+        async function callGitHubModelsJson(token, imageParts, promptText, temperature = 0.05) {
+            const content = [{ type: "text", text: promptText }];
+            for (const part of imageParts) {
+                if (part && part.inlineData) {
+                    content.push({
+                        type: "image_url",
+                        image_url: {
+                            url: `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`,
+                            detail: "low"
+                        }
+                    });
+                }
+            }
+            const res = await fetch("https://models.github.ai/inference/chat/completions", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    model: "openai/gpt-4o-mini",
+                    temperature,
+                    response_format: { type: "json_object" },
+                    messages: [{ role: "user", content }]
+                })
+            });
+            if (!res.ok) {
+                const txt = await res.text();
+                throw new Error(`GitHub Models HTTP ${res.status}: ${txt.slice(0, 140)}`);
+            }
+            const json = await res.json();
+            const text = json?.choices?.[0]?.message?.content;
+            return { parsed: extractJsonStrict(text), model: "github/gpt-4o-mini", source: "github" };
+        }
+
+        async function callGeminiJson(parts, temperature = 0.05) {
+            const key = getStoredAiKey();
+            if (!key) {
+                const err = new Error('NO_API_KEY');
+                err.code = 'NO_API_KEY';
+                throw err;
             }
 
-            const payload = {
-                contents: [{ role: "user", parts }],
-                generationConfig
-            };
+            if (isGitHubToken(key)) {
+                const textPart = parts.find(p => typeof p.text === 'string')?.text || '';
+                const imageParts = parts.filter(p => p.inlineData);
+                return await callGitHubModelsJson(key, imageParts, textPart, temperature);
+            }
 
-            const delays = [1000, 2000, 4000];
             let lastErr = null;
-
-            for (let attempt = 0; attempt <= delays.length; attempt++) {
+            for (const model of GEMINI_MODELS) {
                 try {
-                    const response = await fetch(apiUrl, {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+                    const response = await fetch(url, {
                         method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload)
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-goog-api-key": key
+                        },
+                        body: JSON.stringify({
+                            contents: [{ role: "user", parts }],
+                            generationConfig: {
+                                temperature,
+                                responseMimeType: "application/json"
+                            }
+                        })
                     });
 
                     if (!response.ok) {
-                        if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
-                            await new Promise(r => setTimeout(r, delays[attempt]));
-                            continue;
+                        const errTxt = await response.text();
+                        lastErr = new Error(`${model} HTTP ${response.status}: ${errTxt.slice(0, 140)}`);
+                        if (response.status === 400 || response.status === 401 || response.status === 403) {
+                            break; // Invalid key
                         }
-                        throw new Error(`HTTP ${response.status}`);
+                        continue;
                     }
 
                     const result = await response.json();
-                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error("Empty Gemini response");
-
-                    const fenced = text.trim().match(/```(?:json)?\s*([\s\S]*?)```/i);
-                    const parsed = JSON.parse(fenced ? fenced[1].trim() : text.trim());
-                    return { parsed, model: GEMINI_MODEL };
+                    const text = result?.candidates?.[0]?.content?.parts?.find(p => typeof p.text === 'string')?.text;
+                    const parsed = extractJsonStrict(text);
+                    return { parsed, model, source: "gemini" };
                 } catch (err) {
                     lastErr = err;
-                    if (attempt < delays.length) {
-                        await new Promise(r => setTimeout(r, delays[attempt]));
-                    }
                 }
             }
             throw lastErr || new Error("Gemini call failed");
-        }
-
-        function buildFallbackAnalyze(hintCategory = 'road') {
-            const defaults = {
-                road: {
-                    title: { uz: "Asfalt qoplamasidagi xavfli chuqur", ru: "Опасная яма на асфальтовом покрытии", en: "Hazardous pothole on asphalt road" },
-                    description: { uz: "Yo‘l qoplamasi shikastlangan, avtomobillar va piyodalar harakati uchun xavf tug‘dirmoqda.", ru: "Повреждено дорожное покрытие, создаёт опасность для транспорта и пешеходов.", en: "Damaged road pavement creating safety risk for vehicles and pedestrians." },
-                    department: { uz: "Urganch Yo‘l Qurilish Bo‘limi", ru: "Ургенчский дорожно-ремонтный отдел", en: "Urgench Road Maintenance Dept." },
-                    severity: 8
-                },
-                traffic: {
-                    title: { uz: "Nosoz svetofor chorrahada xavf tug‘dirmoqda", ru: "Неисправный светофор на перекрёстке", en: "Malfunctioning traffic light at junction" },
-                    description: { uz: "Svetofor signallari to‘g‘ri ishlamayapti, tirbandlik va avariya xavfi mavjud.", ru: "Сигналы светофора работают некорректно, высокий риск заторов и ДТП.", en: "Traffic signals are malfunctioning, creating congestion and collision risk." },
-                    department: { uz: "Xorazm YHXB Svetofor Xizmati", ru: "Служба светофоров УБДД Хорезма", en: "Traffic Signal Control Service" },
-                    severity: 9
-                },
-                light: {
-                    title: { uz: "Ko‘cha yoritish chirog‘i ishlamayapti", ru: "Не работает уличный фонарь", en: "Streetlight outage at night" },
-                    description: { uz: "Tungi vaqtda ko‘cha qorong‘i bo‘lib qolgan, piyodalar xavfsizligi uchun tezkor chora kerak.", ru: "Улица остаётся неосвещённой в тёмное время суток, требуется ремонт.", en: "Street remains unlit at night, creating pedestrian safety concern." },
-                    department: { uz: "Urganch Shahar Elektr Tarmoqlari", ru: "Ургенчские городские электросети", en: "Urgench City Power Grid" },
-                    severity: 7
-                },
-                city: {
-                    title: { uz: "Obodonlashtirish va hudud tozaligi muammosi", ru: "Проблема благоустройства территории", en: "Urban maintenance & cleanliness issue" },
-                    description: { uz: "Hududda obodonlashtirish va ta'mirlash ishlari talab etiladi.", ru: "На участке требуются работы по благоустройству и уборке.", en: "Public area requires maintenance and cleanup." },
-                    department: { uz: "Urganch Obodonlashtirish Boshqarmasi", ru: "Управление благоустройства Ургенча", en: "Urgench Municipal Beautification" },
-                    severity: 6
-                }
-            };
-            const chosen = defaults[hintCategory] || defaults.road;
-            return {
-                source: 'fallback',
-                model: 'Smart Triage AI',
-                isValidIssue: true,
-                rejectionReason: { uz: '', ru: '', en: '' },
-                category: hintCategory in defaults ? hintCategory : 'road',
-                severity: chosen.severity,
-                department: chosen.department,
-                title: chosen.title,
-                description: chosen.description,
-                aiSummary: {
-                    uz: "Surat tahlil qilindi: hududga ta'mirlash brigadasini yo‘naltirish tavsiya etiladi.",
-                    ru: "Фото проанализировано: рекомендуется направить ремонтную бригаду.",
-                    en: "Photo triaged: dispatching a maintenance crew is recommended."
-                },
-                estimatedFixTime: { uz: "24–48 soat", ru: "24–48 часов", en: "24–48 hours" }
-            };
         }
 
         // Taqdimot uchun 5 ta Urganch demo murojaati (faqat Mas'ullar tugmani bossa yuklanadi)
@@ -1408,7 +1576,6 @@
         let demoPhotoIndex = 0;
         let deleteConfirmPending = false;
 
-        // Bulutli bazadan real-time sinxronlanadigan murojaatlar ro'yxati
         let cityIssues = [];
 
         function updateDbStatusUI(state) {
@@ -1533,7 +1700,6 @@
                 "🛰️ Satellite": esriSatellite
             }, null, { position: 'topright' }).addTo(map);
 
-            // Urganch geo-chegarasi ramkasi
             L.rectangle(URGENCH_BOUNDS, {
                 color: '#10b981',
                 weight: 2,
@@ -2055,7 +2221,7 @@ Return a strict JSON object with short executive briefing for Urgench city offic
 }`;
 
             try {
-                const { parsed } = await callGeminiJson([{ text: prompt }], null, 0.25);
+                const { parsed } = await callGeminiJson([{ text: prompt }], 0.2);
                 actionEl.textContent = `🎯 ${getLocalizedText(parsed.topAction)}`;
                 forecastEl.textContent = `📊 ${getLocalizedText(parsed.forecast)}`;
                 return;
@@ -2112,7 +2278,6 @@ Return a strict JSON object with short executive briefing for Urgench city offic
                 return;
             }
 
-            // AI Priority Score bo'yicha saralash
             const sorted = [...filtered].sort((a, b) => {
                 if ((a.status === 'fixed') !== (b.status === 'fixed')) {
                     return a.status === 'fixed' ? 1 : -1;
@@ -2235,7 +2400,7 @@ Return a strict JSON object with short executive briefing for Urgench city offic
             const saveBtn = document.getElementById('btn-gov-save');
             if (saveBtn) saveBtn.disabled = true;
             try {
-                editAfterPhotoDataUrl = await compressImageFile(file, 720, 0.65);
+                editAfterPhotoDataUrl = await compressImageFile(file, 720, 0.68);
                 const afterPreview = document.getElementById('edit-after-preview');
                 afterPreview.src = editAfterPhotoDataUrl;
                 afterPreview.classList.remove('hidden');
@@ -2268,74 +2433,79 @@ Return a strict JSON object with short executive briefing for Urgench city offic
             const box = document.getElementById('ai-verify-box');
             box.className = 'rounded-xl p-3 border text-xs space-y-1 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-800 dark:text-indigo-200';
             box.classList.remove('hidden');
+
+            // 1. Qorong'i / bo'sh / buzuq rasmni oldindan tekshirish (gallyutsinatsiyani to'sish)
+            const quality = await inspectImageQuality(editAfterPhotoDataUrl);
+            if (!quality.ok) {
+                box.className = 'rounded-xl p-3 border text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
+                const msg = quality.reason === 'too_dark' ? t('err_too_dark') : t('err_blank_uniform');
+                box.innerHTML = `<div class="font-extrabold">🚫 ${escapeHtml(msg)}</div>`;
+                return;
+            }
+
             box.innerHTML = `<div class="font-bold">⏳ BrightCity AI Oldin va Keyin rasmlarni solishtirmoqda...</div>`;
 
             const t0 = performance.now();
-            let resultData = null;
-
             try {
                 const beforePart = await imageSrcToInlinePart(issue.beforeImg);
                 const afterPart = await imageSrcToInlinePart(editAfterPhotoDataUrl);
+                if (!beforePart || !afterPart) {
+                    throw new Error('IMAGE_READ_FAILED');
+                }
 
-                if (beforePart && afterPart) {
-                    const prompt = `You are BrightCity AI Quality Auditor for Urgench municipal repairs.
-Compare two photos:
-1st image = BEFORE (reported city problem: "${getLocalizedText(issue.title)}" at "${issue.street}").
+                const prompt = `You are BrightCity AI Quality Auditor for Urgench municipal repairs.
+You are given TWO photos:
+1st image = BEFORE (the reported city problem: "${getLocalizedText(issue.title)}" at "${issue.street}").
 2nd image = AFTER (uploaded as proof of repair).
+
+Be STRICT and HONEST. Never hallucinate repair completion.
 Return strict JSON:
 {
   "verified": boolean,
   "confidence": integer 0 to 100,
   "reason": { "uz": string, "ru": string, "en": string },
   "officialNote": { "uz": string, "ru": string, "en": string }
-}`;
-                    const { parsed, model } = await callGeminiJson([beforePart, afterPart, { text: prompt }], null, 0.1);
-                    resultData = { source: 'gemini', model, ...parsed };
-                }
-            } catch (e) {}
+}
 
-            if (!resultData) {
-                resultData = {
-                    source: 'fallback',
-                    model: 'Smart Verify AI',
-                    verified: true,
-                    confidence: 92,
-                    reason: {
-                        uz: "Ta'mirdan keyingi suratda qoplama/holat tiklangani aniqlandi.",
-                        ru: "На фото после ремонта зафиксировано восстановление участка.",
-                        en: "After-repair photo indicates the reported defect has been resolved."
-                    },
-                    officialNote: {
-                        uz: "Ta'mirlash ishlari yakunlandi va AI tizimi orqali tasdiqlandi.",
-                        ru: "Ремонтные работы завершены и подтверждены ИИ-проверкой.",
-                        en: "Repair work completed and verified via AI inspection."
+Rules:
+- Set "verified": false if the 2nd image is dark, blurry, blank, indoor, unrelated (selfie, desk, screen), or still shows the original unfixed damage.
+- Set "verified": true ONLY if the 2nd image clearly shows a clean, repaired road, working traffic light, lit street, or restored public area.`;
+
+                const { parsed, model, source } = await callGeminiJson([beforePart, afterPart, { text: prompt }], 0.05);
+                const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
+                const ok = Boolean(parsed.verified);
+                const conf = Number(parsed.confidence) || (ok ? 90 : 20);
+                const reasonText = escapeHtml(getLocalizedText(parsed.reason));
+                const officialText = getLocalizedText(parsed.officialNote);
+                const badgeSource = `${source === 'github' ? 'GitHub AI' : model} • ${elapsedSec}s`;
+
+                box.className = ok
+                    ? 'rounded-xl p-3 border text-xs space-y-1 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                    : 'rounded-xl p-3 border text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
+
+                box.innerHTML = `
+                    <div class="flex items-center justify-between font-extrabold gap-2">
+                        <span>${ok ? '✅ AI Tasdiqladi' : '⚠️ AI Tasdiqlamadi'} (${conf}%)</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-800">${escapeHtml(badgeSource)}</span>
+                    </div>
+                    <p>${reasonText}</p>
+                `;
+
+                if (ok) {
+                    document.getElementById('edit-status').value = 'fixed';
+                    if (officialText) {
+                        document.getElementById('edit-official-note').value = officialText;
                     }
-                };
-            }
-
-            const elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
-            const ok = Boolean(resultData.verified);
-            const conf = Number(resultData.confidence) || 90;
-            const reasonText = escapeHtml(getLocalizedText(resultData.reason));
-            const officialText = getLocalizedText(resultData.officialNote);
-            const badgeSource = `${resultData.source === 'gemini' ? 'Gemini AI' : 'Smart AI'} • ${elapsedSec}s`;
-
-            box.className = ok
-                ? 'rounded-xl p-3 border text-xs space-y-1 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
-                : 'rounded-xl p-3 border text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
-
-            box.innerHTML = `
-                <div class="flex items-center justify-between font-extrabold gap-2">
-                    <span>${ok ? '✅ AI Tasdiqladi' : '⚠️ AI Tasdiqlamadi'} (${conf}%)</span>
-                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/70 dark:bg-slate-800">${escapeHtml(badgeSource)}</span>
-                </div>
-                <p>${reasonText}</p>
-            `;
-
-            if (ok) {
-                document.getElementById('edit-status').value = 'fixed';
-                if (officialText) {
-                    document.getElementById('edit-official-note').value = officialText;
+                }
+            } catch (err) {
+                box.className = 'rounded-xl p-3 border text-xs space-y-1 bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200';
+                if (err.code === 'NO_API_KEY') {
+                    box.innerHTML = `
+                        <div class="font-bold">⚠️ ${escapeHtml(t('err_no_ai_key'))}</div>
+                        <button type="button" onclick="openAiConfigModal()" class="underline font-bold text-indigo-700 dark:text-indigo-300">⚙️ AI kalit kiritish</button>
+                    `;
+                } else {
+                    box.textContent = `⚠️ AI tekshiruvida xatolik (${err.message}). Qo‘lda saqlashingiz mumkin.`;
                 }
             }
         }
@@ -2406,7 +2576,6 @@ Return strict JSON:
             showToast(`✅ Hal qilindi! ${issue.reporter} ga xabar ketdi.`, 'telegram');
         }
 
-        // 2-qadamli xavfsiz o'chirish (confirm() ishlatmasdan)
         async function deleteIssueFromEdit() {
             const delLabel = document.getElementById('btn-delete-label');
             const delBtn = document.getElementById('btn-delete-issue');
@@ -2568,7 +2737,7 @@ Return strict JSON:
             const file = event.target.files[0];
             if (!file) return;
             try {
-                currentPhotoDataUrl = await compressImageFile(file, 720, 0.65);
+                currentPhotoDataUrl = await compressImageFile(file, 720, 0.68);
                 showPhotoPreview(currentPhotoDataUrl);
                 await analyzePhotoWithAI();
             } catch (err) {
@@ -2602,7 +2771,7 @@ Return strict JSON:
             img.classList.remove('hidden');
         }
 
-        async function analyzePhotoWithAI(hintCategory = 'road') {
+        async function analyzePhotoWithAI() {
             if (!currentPhotoDataUrl) return;
             const box = document.getElementById('ai-triage-box');
             const statusEl = document.getElementById('ai-triage-status');
@@ -2610,26 +2779,45 @@ Return strict JSON:
             const detailsEl = document.getElementById('ai-triage-details');
             const submitBtn = document.getElementById('btn-submit-issue');
 
+            // 1. Qop-qorong'i / bo'sh / bir xil rangli rasmni bloklash (gallyutsinatsiyasiz)
+            const quality = await inspectImageQuality(currentPhotoDataUrl);
+            if (!quality.ok) {
+                const msg = quality.reason === 'too_dark' ? t('err_too_dark') : t('err_blank_uniform');
+                lastAiTriage = {
+                    source: 'guard',
+                    isValidIssue: false,
+                    rejectionReason: { uz: msg, ru: msg, en: msg }
+                };
+                renderAiTriageBox(lastAiTriage);
+                if (submitBtn) submitBtn.disabled = true;
+                showToast(`🚫 ${msg}`, 'warning');
+                return;
+            }
+
             box.className = 'rounded-2xl p-3.5 border text-xs space-y-2 bg-indigo-50 dark:bg-indigo-500/10 border-indigo-200 dark:border-indigo-500/30 text-indigo-900 dark:text-indigo-200';
             box.classList.remove('hidden');
             statusEl.textContent = currentLang === 'ru'
-                ? 'BrightCity AI анализирует фото...'
-                : (currentLang === 'en' ? 'BrightCity AI is inspecting the photo...' : 'BrightCity AI rasmni tahlil qilmoqda...');
+                ? 'BrightCity AI проверяет реальное фото...'
+                : (currentLang === 'en' ? 'BrightCity AI is inspecting the photo...' : 'BrightCity AI haqiqiy rasmni tekshirmoqda...');
             badgeEl.textContent = 'AI';
             badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white';
             detailsEl.textContent = '';
 
             const t0 = performance.now();
-            let data = null;
-
             try {
                 const imgPart = await imageSrcToInlinePart(currentPhotoDataUrl);
-                if (imgPart) {
-                    const streetHint = document.getElementById('report-street').value.trim();
-                    const prompt = `You are BrightCity AI Civic Inspector for Urgench (Urganch), Uzbekistan.
-Analyze the uploaded photo and return a strict JSON object with these exact keys:
+                if (!imgPart) {
+                    throw new Error('IMAGE_LOAD_FAILED');
+                }
+
+                const streetHint = document.getElementById('report-street').value.trim();
+                const prompt = `You are a strict BrightCity AI Civic Inspector for Urgench, Uzbekistan.
+Examine ONLY what is actually visible in the attached image. NEVER invent or assume damage that is not clearly visible.
+
+Return a strict JSON object with these exact keys:
 {
   "isValidIssue": boolean,
+  "observedScene": string,
   "rejectionReason": { "uz": string, "ru": string, "en": string },
   "category": "road" | "traffic" | "light" | "city",
   "severity": integer 1 to 10,
@@ -2639,36 +2827,55 @@ Analyze the uploaded photo and return a strict JSON object with these exact keys
   "aiSummary": { "uz": string, "ru": string, "en": string },
   "estimatedFixTime": { "uz": string, "ru": string, "en": string }
 }
-Rules:
-- Set "isValidIssue": false ONLY if the image is clearly NOT a city infrastructure/outdoor/street/utility/cleanliness issue (e.g., selfie, food, indoor desk, pet, meme).
-- Categories: "road", "traffic", "light", "city".
-- Keep titles concise (< 60 chars) in natural Uzbek (Latin), Russian, and English.
-- Location hint: "${streetHint || 'Urgench city street'}".`;
 
-                    const { parsed, model } = await callGeminiJson([imgPart, { text: prompt }], null, 0.15);
-                    data = { source: 'gemini', model, ...parsed };
+Strict validation rules:
+1. Set "isValidIssue": false if the image is pitch dark, severely underexposed, blank, blurry/unrecognizable, an indoor scene, a selfie, a person's hand/face, a computer/phone screen, food, animal, meme, or shows NO real outdoor civic/street infrastructure problem.
+2. In "observedScene", briefly state in English what you literally see in the pixels.
+3. Only set "isValidIssue": true if you clearly see an outdoor street/road/sidewalk/manhole/traffic-light/streetlight/garbage/urban maintenance problem.
+4. Keep titles accurate to the actual image (< 60 chars) in Uzbek (Latin), Russian, and English.
+5. Location hint (do not invent damage from this): "${streetHint || 'Urgench city'}".`;
+
+                const { parsed, model, source } = await callGeminiJson([imgPart, { text: prompt }], 0.05);
+                const data = {
+                    source,
+                    model,
+                    ...parsed,
+                    _elapsedSec: ((performance.now() - t0) / 1000).toFixed(1)
+                };
+
+                lastAiTriage = data;
+                renderAiTriageBox(data);
+
+                if (data.isValidIssue === false) {
+                    if (submitBtn) submitBtn.disabled = true;
+                    showToast(t('toast_ai_invalid'), 'warning');
+                    return;
                 }
-            } catch (e) {}
 
-            if (!data) {
-                data = buildFallbackAnalyze(hintCategory);
+                if (submitBtn) submitBtn.disabled = false;
+                if (data.category) document.getElementById('report-category').value = data.category;
+                if (data.title) document.getElementById('report-title').value = getLocalizedText(data.title);
+                if (data.description) document.getElementById('report-desc').value = getLocalizedText(data.description);
+                checkNearbyDuplicate();
+            } catch (err) {
+                lastAiTriage = null;
+                if (submitBtn) submitBtn.disabled = false;
+                if (err.code === 'NO_API_KEY') {
+                    box.className = 'rounded-2xl p-3.5 border text-xs space-y-2 bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200';
+                    statusEl.textContent = t('err_no_ai_key');
+                    badgeEl.textContent = 'No AI Key';
+                    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white';
+                    detailsEl.innerHTML = `<button type="button" onclick="openAiConfigModal()" class="underline font-bold">⚙️ AI kalit kiritish</button>`;
+                } else {
+                    box.className = 'rounded-2xl p-3.5 border text-xs space-y-1 bg-amber-50 dark:bg-amber-500/10 border-amber-300 dark:border-amber-500/30 text-amber-900 dark:text-amber-200';
+                    statusEl.textContent = `⚠️ AI javob bermadi (${err.message})`;
+                    badgeEl.textContent = 'Error';
+                    badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-600 text-white';
+                    detailsEl.textContent = currentLang === 'en'
+                        ? 'You can still enter the title & street manually.'
+                        : (currentLang === 'ru' ? 'Вы можете заполнить заголовок и адрес вручную.' : 'Sarlavha va manzilni qo‘lda kiritishingiz mumkin.');
+                }
             }
-
-            data._elapsedSec = ((performance.now() - t0) / 1000).toFixed(1);
-            lastAiTriage = data;
-            renderAiTriageBox(data);
-
-            if (data.isValidIssue === false) {
-                if (submitBtn) submitBtn.disabled = true;
-                showToast(t('toast_ai_invalid'), 'warning');
-                return;
-            }
-
-            if (submitBtn) submitBtn.disabled = false;
-            if (data.category) document.getElementById('report-category').value = data.category;
-            if (data.title) document.getElementById('report-title').value = getLocalizedText(data.title);
-            if (data.description) document.getElementById('report-desc').value = getLocalizedText(data.description);
-            checkNearbyDuplicate();
         }
 
         function renderAiTriageBox(data) {
@@ -2679,11 +2886,12 @@ Rules:
             if (!box || !data) return;
 
             const timeSuffix = data._elapsedSec ? ` • ${data._elapsedSec}s` : '';
+            box.classList.remove('hidden');
 
             if (data.isValidIssue === false) {
                 box.className = 'rounded-2xl p-3.5 border text-xs space-y-2 bg-rose-50 dark:bg-rose-500/10 border-rose-300 dark:border-rose-500/30 text-rose-900 dark:text-rose-200';
-                statusEl.textContent = currentLang === 'ru' ? 'ИИ: Не является проблемой города' : (currentLang === 'en' ? 'AI: Not a city issue' : 'AI: Shahar muammosi aniqlanmadi');
-                badgeEl.textContent = (data.source === 'gemini' ? 'Gemini Guard' : 'AI Guard') + timeSuffix;
+                statusEl.textContent = currentLang === 'ru' ? 'ИИ: Фото не принято' : (currentLang === 'en' ? 'AI: Image Rejected' : 'AI: Rasm rad etildi');
+                badgeEl.textContent = (data.source === 'guard' ? 'Quality Guard' : (data.source === 'github' ? 'GitHub AI' : (data.model || 'Gemini Guard'))) + timeSuffix;
                 badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white';
                 detailsEl.textContent = getLocalizedText(data.rejectionReason) || t('toast_ai_invalid');
                 return;
@@ -2696,7 +2904,7 @@ Rules:
 
             box.className = 'rounded-2xl p-3.5 border text-xs space-y-1.5 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-950 dark:text-emerald-100';
             statusEl.textContent = `${t('ai_severity_label')} ${sev}/10`;
-            badgeEl.textContent = (data.source === 'gemini' ? '✨ Gemini AI' : '⚡ Smart AI') + timeSuffix;
+            badgeEl.textContent = (data.source === 'github' ? '✨ GitHub AI' : `✨ ${data.model || 'Gemini AI'}`) + timeSuffix;
             badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white';
 
             detailsEl.innerHTML = `
@@ -2812,7 +3020,7 @@ Rules:
                 officialNote: "",
                 department: lastAiTriage?.department || null,
                 severity: Number(lastAiTriage?.severity) || 7,
-                aiSource: lastAiTriage?.source || 'local',
+                aiSource: lastAiTriage?.source || 'manual',
                 lat: selectedCoords.lat,
                 lng: selectedCoords.lng,
                 status: 'new',
@@ -3141,12 +3349,14 @@ Rules:
                 closeGovEditModal();
                 closeDetailModal();
                 closeRewardsModal();
+                closeAiConfigModal();
             }
         });
 
         // Ilovani ishga tushirish
         window.onload = function() {
             initTheme();
+            checkAiKeyFromURL();
             checkTelegramAuthFromURL();
             setLanguage(currentLang);
             updateNavigationHighlights();
@@ -3168,7 +3378,6 @@ Rules:
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Sizning BrightCity Firebase Web Config sozlamalaringiz:
         const CUSTOM_FIREBASE_CONFIG = {
             apiKey: "AIzaSyAf1-ayJVQ_igCB-Ttptr_Q3k0GGPOz1uM",
             authDomain: "brightcity-578a3.firebaseapp.com",
