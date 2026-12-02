@@ -847,7 +847,15 @@
                         canvas.height = h;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        let out = canvas.toDataURL('image/jpeg', quality);
+                        if (out.length > 550000) {
+                            const smallScale = Math.min(1, 520 / Math.max(img.width, 1));
+                            canvas.width = Math.round(img.width * smallScale);
+                            canvas.height = Math.round(img.height * smallScale);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            out = canvas.toDataURL('image/jpeg', 0.56);
+                        }
+                        resolve(out);
                     };
                     img.src = e.target.result;
                 };
@@ -928,343 +936,11 @@
         }
 
         // ==========================================
-        // 1. KO'P TILLILIK (UZ / RU / EN) LUG'ATI
-        // ==========================================
-        const i18n = {
-            uz: {
-                brand_subtitle: "Mening Obod Shahrim",
-                nav_home: "Asosiy",
-                nav_map: "Xarita",
-                nav_officials: "Mas'ullar",
-                btn_login: "Kirish",
-                hero_badge: "AI + Xalq va Shahar Xizmatlari Hamkorligi",
-                hero_title: "Shahrimizni AI bilan birgalikda obod qilamiz",
-                hero_desc: "Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga oling — BrightCity AI rasmni aniq tekshiradi, xavf darajasini baholaydi va real-time bazada Urganch xizmatlariga yetkazadi.",
-                btn_report: "Muammo yuborish",
-                btn_open_map: "Xaritada ko‘rish",
-                stat_total: "Jami murojaatlar",
-                stat_progress: "Jarayonda",
-                stat_fixed: "Hal qilindi",
-                filter_all: "Barchasi",
-                status_new: "Yangi",
-                status_progress: "Jarayonda",
-                status_fixed: "Hal qilindi",
-                status_new_opt: "🔴 Yangi (Ko‘rib chiqilmoqda)",
-                status_progress_opt: "🟡 Jarayonda (Brigada ishlamoqda)",
-                status_fixed_opt: "🟢 Hal qilindi (Ta'mirlandi)",
-                cat_all: "Hamma soha",
-                cat_road: "🕳️ Yo‘llar",
-                cat_traffic: "🚦 Svetofor",
-                cat_light: "💡 Yoritish",
-                cat_city: "🌳 Obodonlashtirish",
-                btn_back_list: "Ro‘yxatga qaytish",
-                map_urgench_lock: "Faqat Urganch hududi",
-                btn_my_location: "Mening joylashuvim",
-                btn_report_here: "Shu nuqtadan yuborish",
-                gov_login_title: "Mas'ullar Xizmat Portali",
-                gov_login_desc: "Shahar hokimligi, yo‘l va obodonlashtirish idorasi xodimlari uchun yopiq bo‘lim",
-                gov_id_label: "Xodim Logini (ID)",
-                gov_pin_label: "Parol (PIN-kod)",
-                gov_btn_enter: "Xizmat paneliga kirish",
-                gov_demo_fill: "Demo login va parolni avtomatik kiritish (OBOD-01 / 2026)",
-                btn_back_home: "Bosh sahifaga qaytish",
-                agency_badge: "Mas'ullar Ishchi Kabineti",
-                agency_title: "Ishlarni Boshqarish va Tahrirlash",
-                agency_officer: "Mas'ul xodim:",
-                btn_seed_demo: "Demo yuklash",
-                btn_view_site: "Saytni ko‘rish",
-                btn_logout: "Chiqish",
-                ai_brief_badge: "BrightCity AI Tahlil & Tavsiya",
-                btn_ai_refresh: "AI yangilash",
-                agency_table_title: "Murojaatlar ro‘yxati (AI ustuvorlik bo‘yicha)",
-                agency_table_sub: "Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va AI orqali ta'mirni tasdiqlashingiz mumkin",
-                th_issue: "Rasm & Muammo",
-                th_location: "Manzil & Mas'ul izohi",
-                th_votes: "Ovozlar",
-                th_status: "Holat",
-                th_actions: "Tahrirlash / Boshqaruv",
-                tg_step_title: "Telegram orqali tezkor kirish:",
-                tg_step_1: "Pastdagi tugmani bosib @brightcityuzbot ga o‘ting va Start bosing.",
-                tg_step_2: "Botda kontaktingizni ulashing va ism-familiyangizni kiriting.",
-                tg_step_3: "Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!",
-                tg_open_bot: "@brightcityuzbot orqali kirish",
-                tg_demo_login: "Demo profil bilan tezkor kirish",
-                modal_report_title: "AI bilan muammo yuborish",
-                modal_report_sub: "Aniq va yorug‘ rasm yuklang — BrightCity AI haqiqiyligini tekshiradi",
-                label_photo: "1. Muammo rasmi *",
-                btn_demo_photo: "Demo rasm + AI",
-                photo_upload_hint: "Kameradan olish yoki rasm tanlash",
-                label_category: "2. Muammo toifasi",
-                label_street: "3. Manzil / Mo‘ljal *",
-                label_issue_title: "4. Muammo sarlavhasi (AI avtomatik to‘ldiradi)",
-                label_desc: "5. Qisqacha izoh",
-                btn_cancel: "Bekor qilish",
-                btn_submit: "Yuborish",
-                edit_modal_title: "Murojaatni tahrirlash",
-                edit_title_label: "Muammo sarlavhasi",
-                edit_street_label: "Manzil",
-                edit_status_label: "Ish holati",
-                edit_note_label: "Mas'ul idora izohi / Brigada hisoboti",
-                edit_after_photo_label: "Ta'mirlanganidan keyingi rasm",
-                btn_demo_after: "Demo ta'mir rasmi",
-                btn_ai_verify: "AI: Oldin va Keyin rasmlarni tekshirish",
-                btn_delete: "O‘chirish",
-                btn_delete_confirm: "Tasdiqlash?",
-                btn_save: "Saqlash",
-                btn_edit: "Tahrirlash",
-                btn_details: "Batafsil",
-                btn_vote: "Tasdiqlash",
-                btn_voted: "Tasdiqlangan",
-                btn_on_map: "Xaritada",
-                label_before: "OLDIN",
-                label_after: "KEYIN",
-                official_note_prefix: "Mas'ul izohi:",
-                ai_severity_label: "AI Xavf:",
-                ai_seen_label: "AI ko‘rgan tasvir:",
-                ai_retry: "Qayta tekshirish",
-                empty_list: "Bu filtr bo‘yicha muammolar topilmadi",
-                empty_first_title: "Hozircha murojaatlar yo‘q",
-                empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring va o‘zgarishni boshlang!",
-                toast_photo_required: "⚠️ Avval muammo rasmini yuklang yoki Demo rasmni bosing",
-                toast_ai_invalid: "🚫 AI bu rasmni shahar muammosi sifatida tasdiqlamadi",
-                toast_ai_wait: "⏳ AI tahlili tugashini kuting...",
-                toast_gps_outside: "📍 GPS Urganch tashqarisida — xarita Urganch markaziga qaratildi",
-                toast_demo_seeded: "✅ 5 ta Urganch demo murojaati bulutli bazaga yuklandi",
-                btn_risk_zones: "AI Xavf zonalari",
-                btn_export_csv: "CSV Yuklash",
-                ph_search: "Qidirish...",
-                ph_street: "Al-Xorazmiy ko‘chasi",
-                ph_issue_title: "Masalan: Asfalt qoplamasidagi chuqur",
-                ph_official_note: "Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi...",
-                rewards_title: "BrightCity Bonuslari",
-                rewards_claim: "Olish",
-                rewards_claimed: "Faollashtirildi"
-            },
-            ru: {
-                brand_subtitle: "Мой Благоустроенный Город",
-                nav_home: "Главная",
-                nav_map: "Карта",
-                nav_officials: "Службы",
-                btn_login: "Войти",
-                hero_badge: "ИИ + Сотрудничество граждан и городских служб",
-                hero_title: "Сделаем наш город лучше с помощью ИИ",
-                hero_desc: "Сфотографируйте яму, светофор или фонарь — BrightCity AI проверит фото, оценит опасность и направит в службы Ургенча.",
-                btn_report: "Сообщить о проблеме",
-                btn_open_map: "Открыть карту",
-                stat_total: "Всего обращений",
-                stat_progress: "В работе",
-                stat_fixed: "Решено",
-                filter_all: "Все",
-                status_new: "Новые",
-                status_progress: "В работе",
-                status_fixed: "Решено",
-                status_new_opt: "🔴 Новое (На рассмотрении)",
-                status_progress_opt: "🟡 В работе (Бригада выехала)",
-                status_fixed_opt: "🟢 Решено (Отремонтировано)",
-                cat_all: "Все сферы",
-                cat_road: "🕳️ Дороги",
-                cat_traffic: "🚦 Светофоры",
-                cat_light: "💡 Освещение",
-                cat_city: "🌳 Благоустройство",
-                btn_back_list: "Вернуться к списку",
-                map_urgench_lock: "Только зона Ургенча",
-                btn_my_location: "Моё местоположение",
-                btn_report_here: "Отправить с этой точки",
-                gov_login_title: "Портал Городских Служб",
-                gov_login_desc: "Закрытый раздел для сотрудников хокимията, дорожных и коммунальных служб",
-                gov_id_label: "Логин сотрудника (ID)",
-                gov_pin_label: "Пароль (PIN-код)",
-                gov_btn_enter: "Войти в панель",
-                gov_demo_fill: "Автозаполнение демо-доступа (OBOD-01 / 2026)",
-                btn_back_home: "На главную страницу",
-                agency_badge: "Рабочий кабинет службы",
-                agency_title: "Управление и редактирование работ",
-                agency_officer: "Ответственный:",
-                btn_seed_demo: "Загрузить демо",
-                btn_view_site: "На сайт",
-                btn_logout: "Выйти",
-                ai_brief_badge: "ИИ-аналитика и рекомендации",
-                btn_ai_refresh: "Обновить ИИ",
-                agency_table_title: "Список обращений (по ИИ-приоритету)",
-                agency_table_sub: "Редактируйте обращения, назначайте бригады и проверяйте ремонт через ИИ-сравнение фото",
-                th_issue: "Фото и проблема",
-                th_location: "Адрес и комментарий службы",
-                th_votes: "Голоса",
-                th_status: "Статус",
-                th_actions: "Редактирование",
-                tg_step_title: "Быстрый вход через Telegram:",
-                tg_step_1: "Нажмите кнопку ниже, перейдите в @brightcityuzbot и нажмите Start.",
-                tg_step_2: "Поделитесь контактом и введите ваше имя и фамилию.",
-                tg_step_3: "Нажмите кнопку входа от бота — вы автоматически войдёте на сайт!",
-                tg_open_bot: "Войти через @brightcityuzbot",
-                tg_demo_login: "Быстрый демо-вход",
-                modal_report_title: "Сообщить о проблеме с ИИ",
-                modal_report_sub: "Загрузите чёткое фото — BrightCity AI проверит его подлинность",
-                label_photo: "1. Фото проблемы *",
-                btn_demo_photo: "Демо-фото + ИИ",
-                photo_upload_hint: "Сделать фото или выбрать из галереи",
-                label_category: "2. Категория",
-                label_street: "3. Адрес / Ориентир *",
-                label_issue_title: "4. Заголовок проблемы (заполняет ИИ)",
-                label_desc: "5. Краткое описание",
-                btn_cancel: "Отмена",
-                btn_submit: "Отправить",
-                edit_modal_title: "Редактировать обращение",
-                edit_title_label: "Заголовок проблемы",
-                edit_street_label: "Адрес",
-                edit_status_label: "Статус работы",
-                edit_note_label: "Комментарий службы / Отчёт бригады",
-                edit_after_photo_label: "Фото после ремонта",
-                btn_demo_after: "Демо-фото ремонта",
-                btn_ai_verify: "ИИ: Проверить фото До и После",
-                btn_delete: "Удалить",
-                btn_delete_confirm: "Точно удалить?",
-                btn_save: "Сохранить",
-                btn_edit: "Изменить",
-                btn_details: "Подробнее",
-                btn_vote: "Подтвердить",
-                btn_voted: "Подтверждено",
-                btn_on_map: "На карте",
-                label_before: "ДО",
-                label_after: "ПОСЛЕ",
-                official_note_prefix: "Ответ службы:",
-                ai_severity_label: "ИИ Риск:",
-                ai_seen_label: "ИИ видит:",
-                ai_retry: "Проверить снова",
-                empty_list: "По этому фильтру обращений не найдено",
-                empty_first_title: "Обращений пока нет",
-                empty_first_desc: "Сфотографируйте первую проблему в городе и отправьте её на карту!",
-                toast_photo_required: "⚠️ Сначала загрузите фото или нажмите Демо-фото",
-                toast_ai_invalid: "🚫 ИИ не распознал городскую проблему на этом фото",
-                toast_ai_wait: "⏳ Дождитесь завершения ИИ-проверки...",
-                toast_gps_outside: "📍 GPS вне Ургенча — точка установлена в центре Ургенча",
-                toast_demo_seeded: "✅ 5 демо-обращений Ургенча загружены в облако",
-                btn_risk_zones: "ИИ Зоны риска",
-                btn_export_csv: "Экспорт CSV",
-                ph_search: "Поиск...",
-                ph_street: "Улица Аль-Хорезми",
-                ph_issue_title: "Например: Яма на асфальте",
-                ph_official_note: "Например: Направлена дорожная бригада №2...",
-                rewards_title: "Бонусы BrightCity",
-                rewards_claim: "Получить",
-                rewards_claimed: "Активировано"
-            },
-            en: {
-                brand_subtitle: "My Smart & Clean City",
-                nav_home: "Home",
-                nav_map: "Map",
-                nav_officials: "Officials",
-                btn_login: "Sign In",
-                hero_badge: "AI + Citizens & City Services Partnership",
-                hero_title: "Building a brighter city with AI",
-                hero_desc: "Snap a pothole, broken traffic light, or dark street — BrightCity AI verifies the photo, scores risk, and routes it to Urgench teams.",
-                btn_report: "Report Issue",
-                btn_open_map: "View Map",
-                stat_total: "Total Reports",
-                stat_progress: "In Progress",
-                stat_fixed: "Resolved",
-                filter_all: "All",
-                status_new: "New",
-                status_progress: "In Progress",
-                status_fixed: "Resolved",
-                status_new_opt: "🔴 New (Pending Review)",
-                status_progress_opt: "🟡 In Progress (Crew Dispatched)",
-                status_fixed_opt: "🟢 Resolved (Repaired)",
-                cat_all: "All Categories",
-                cat_road: "🕳️ Roads",
-                cat_traffic: "🚦 Traffic Lights",
-                cat_light: "💡 Streetlights",
-                cat_city: "🌳 City Care",
-                btn_back_list: "Back to Feed",
-                map_urgench_lock: "Urgench Zone Only",
-                btn_my_location: "My Location",
-                btn_report_here: "Report at this pin",
-                gov_login_title: "City Officials Portal",
-                gov_login_desc: "Restricted dashboard for road authority and municipal maintenance officers",
-                gov_id_label: "Officer ID",
-                gov_pin_label: "Password (PIN)",
-                gov_btn_enter: "Sign in to Dashboard",
-                gov_demo_fill: "Auto-fill demo credentials (OBOD-01 / 2026)",
-                btn_back_home: "Back to Home",
-                agency_badge: "Officials Control Center",
-                agency_title: "Manage & Edit City Works",
-                agency_officer: "Officer:",
-                btn_seed_demo: "Load Demo Data",
-                btn_view_site: "Public View",
-                btn_logout: "Log Out",
-                ai_brief_badge: "BrightCity AI Dispatch Brief",
-                btn_ai_refresh: "Refresh AI",
-                agency_table_title: "AI-Prioritized Issue Queue",
-                agency_table_sub: "Edit details, assign crews, or verify repairs using AI Before-vs-After comparison",
-                th_issue: "Photo & Issue",
-                th_location: "Address & Official Note",
-                th_votes: "Votes",
-                th_status: "Status",
-                th_actions: "Edit / Actions",
-                tg_step_title: "Quick sign-in via Telegram:",
-                tg_step_1: "Tap the button below to open @brightcityuzbot and press Start.",
-                tg_step_2: "Share your contact and enter your full name inside the bot.",
-                tg_step_3: "Click the login link from the bot to sign in automatically!",
-                tg_open_bot: "Continue with @brightcityuzbot",
-                tg_demo_login: "Quick demo sign-in",
-                modal_report_title: "AI-Powered Issue Report",
-                modal_report_sub: "Upload a clear photo — BrightCity AI verifies authenticity and severity",
-                label_photo: "1. Issue Photo *",
-                btn_demo_photo: "Demo Photo + AI",
-                photo_upload_hint: "Take a photo or choose from gallery",
-                label_category: "2. Category",
-                label_street: "3. Street / Landmark *",
-                label_issue_title: "4. Issue Title (auto-filled by AI)",
-                label_desc: "5. Short Description",
-                btn_cancel: "Cancel",
-                btn_submit: "Submit",
-                edit_modal_title: "Edit Issue Record",
-                edit_title_label: "Issue Title",
-                edit_street_label: "Street Address",
-                edit_status_label: "Work Status",
-                edit_note_label: "Official Crew Note / Progress Update",
-                edit_after_photo_label: "After-Repair Photo",
-                btn_demo_after: "Demo After Photo",
-                btn_ai_verify: "AI: Verify Before vs After Repair",
-                btn_delete: "Delete",
-                btn_delete_confirm: "Confirm Delete?",
-                btn_save: "Save Changes",
-                btn_edit: "Edit",
-                btn_details: "Details",
-                btn_vote: "Upvote",
-                btn_voted: "Upvoted",
-                btn_on_map: "On Map",
-                label_before: "BEFORE",
-                label_after: "AFTER",
-                official_note_prefix: "Official note:",
-                ai_severity_label: "AI Risk:",
-                ai_seen_label: "AI sees:",
-                ai_retry: "Retry Check",
-                empty_list: "No issues found for this filter",
-                empty_first_title: "No reports yet",
-                empty_first_desc: "Be the first to snap a photo and report a city issue!",
-                toast_photo_required: "⚠️ Please upload an issue photo or click Demo Photo first",
-                toast_ai_invalid: "🚫 AI flagged this image as not a city infrastructure issue",
-                toast_ai_wait: "⏳ Please wait for AI verification to finish...",
-                toast_gps_outside: "📍 GPS outside Urgench — pinned to Urgench Center",
-                toast_demo_seeded: "✅ 5 Urgench demo issues loaded into Cloud DB",
-                btn_risk_zones: "AI Risk Zones",
-                btn_export_csv: "Export CSV",
-                ph_search: "Search...",
-                ph_street: "Al-Khwarizmi Street",
-                ph_issue_title: "e.g., Pothole on asphalt road",
-                ph_official_note: "e.g., Road repair crew #2 dispatched...",
-                rewards_title: "BrightCity Rewards",
-                rewards_claim: "Redeem",
-                rewards_claimed: "Redeemed"
-            }
-        };
-
-        // ==========================================
-        // 2. GEMINI VISION & AI CLIENT (XAVFSIZ PROXY + LOCAL KEY + AUTO-WAKE)
+        // 2. GEMINI VISION & AI CLIENT (XAVFSIZ PROXY + AUTO-RETRY + KEEP-ALIVE)
         // ==========================================
         const RENDER_AI_PROXY_URL = "https://brightcity-8n4q.onrender.com";
-        const GEMINI_MODELS = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+        const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
+        let keepAliveTimer = null;
 
         function getActiveRenderProxyUrl() {
             let saved = "";
@@ -1282,17 +958,15 @@
             if (!dot || !label) return;
             if (state === 'ready') {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                label.textContent = text || 'AI Tayyor';
             } else if (state === 'setup') {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-pulse';
-                label.textContent = text || 'AI Sozlash';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-                label.textContent = text || 'AI...';
             }
+            label.textContent = text;
         }
 
-        // Render bepul serverini uxlab qolgan bo'lsa oldindan uyg'otish va holatini tekshirish
+        // Render bepul serverini uxlab qolgan bo'lsa oldindan uyg'otish va doim uyg'oq tutish
         async function wakeUpAndCheckAI() {
             const localKey = getSavedLocalGeminiKey();
             if (localKey) {
@@ -1305,24 +979,34 @@
                 return;
             }
 
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 35000);
-                const res = await fetch(`${proxyUrl}/api/health`, { signal: controller.signal });
-                clearTimeout(timer);
-                if (res.ok) {
-                    const info = await res.json();
-                    if (info.aiConfigured || localKey) {
-                        updateAiHeaderBadge('ready', 'AI Tayyor');
-                    } else {
-                        updateAiHeaderBadge('setup', 'AI Kalit yo‘q');
-                    }
-                } else if (!localKey) {
-                    updateAiHeaderBadge('setup', 'AI Sozlash');
-                }
-            } catch (e) {
-                if (!localKey) updateAiHeaderBadge('setup', 'AI Uyg‘onmoqda');
+            if (!keepAliveTimer) {
+                keepAliveTimer = setInterval(() => {
+                    fetch(`${proxyUrl}/api/health`).catch(() => {});
+                }, 240000);
             }
+
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 25000);
+                    const res = await fetch(`${proxyUrl}/api/health`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const info = await res.json();
+                        if (info.aiConfigured || localKey) {
+                            updateAiHeaderBadge('ready', 'AI Tayyor');
+                        } else {
+                            updateAiHeaderBadge('setup', 'AI Kalit yo‘q');
+                        }
+                        return;
+                    }
+                } catch (e) {}
+                if (attempt < 3) {
+                    if (!localKey) updateAiHeaderBadge('waking', `AI Uyg‘onmoqda (${attempt}/3)`);
+                    await new Promise(r => setTimeout(r, 2500));
+                }
+            }
+            if (!localKey) updateAiHeaderBadge('setup', 'AI Sozlash');
         }
 
         function openAiConfigModal() {
@@ -1415,17 +1099,18 @@
                 if (!text) throw new Error("Empty Gemini response");
 
                 const fenced = text.trim().match(/```(?:json)?\s*([\s\S]*?)```/i);
-                return JSON.parse(fenced ? fenced[1].trim() : text.trim());
+                const cleanJson = fenced ? fenced[1].trim() : text.trim();
+                return JSON.parse(cleanJson);
             } catch (err) {
                 clearTimeout(timer);
                 if (err && err.name === 'AbortError') {
-                    throw new Error("Server javobi kechikdi (timeout). Qayta urining.");
+                    throw new Error("So'rov vaqti tugadi (Server kechikdi)");
                 }
                 throw err;
             }
         }
 
-        async function callGeminiJson(parts, systemPrompt, responseSchema = null, temperature = 0.0) {
+        async function callGeminiJson(parts, systemPrompt, responseSchema = null, temperature = 0.0, onStatus = null) {
             const generationConfig = {
                 temperature,
                 responseMimeType: "application/json"
@@ -1456,7 +1141,7 @@
                             url,
                             { "Content-Type": "application/json", "x-goog-api-key": localKey },
                             payload,
-                            25000
+                            20000
                         );
                         updateAiHeaderBadge('ready', 'AI Tayyor');
                         return { parsed, model: modelName };
@@ -1467,19 +1152,29 @@
                 }
             }
 
-            // 2-usul: Render.com dagi xavfsiz bot.py proxy orqali (barcha foydalanuvchilar uchun umumiy)
+            // 2-usul: Render.com dagi xavfsiz bot.py proxy orqali (3 martagacha avtomatik qayta urinish bilan)
             if (proxyUrl) {
-                try {
-                    const parsed = await postToEndpointWithTimeout(
-                        `${proxyUrl}/api/gemini`,
-                        { "Content-Type": "application/json" },
-                        payload,
-                        50000
-                    );
-                    updateAiHeaderBadge('ready', 'AI Tayyor');
-                    return { parsed, model: GEMINI_MODELS[0] };
-                } catch (err) {
-                    lastErr = err;
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                    try {
+                        if (attempt > 1 && typeof onStatus === 'function') {
+                            onStatus(currentLang === 'ru'
+                                ? `⏳ ИИ-сервер просыпается (${attempt}/3)...`
+                                : (currentLang === 'en' ? `⏳ AI server waking up (${attempt}/3)...` : `⏳ AI server uyg‘onmoqda (${attempt}/3)...`));
+                        }
+                        const parsed = await postToEndpointWithTimeout(
+                            `${proxyUrl}/api/gemini`,
+                            { "Content-Type": "application/json" },
+                            payload,
+                            35000
+                        );
+                        updateAiHeaderBadge('ready', 'AI Tayyor');
+                        return { parsed, model: GEMINI_MODELS[0] };
+                    } catch (err) {
+                        lastErr = err;
+                        const isTransient = err && (/HTTP (429|500|502|503|504)/.test(err.message) || /Failed to fetch|NetworkError|kechikdi/i.test(err.message));
+                        if (!isTransient || attempt === 3) break;
+                        await new Promise(r => setTimeout(r, 2500 * attempt));
+                    }
                 }
             }
 
@@ -1653,8 +1348,338 @@
         }
 
         // ==========================================
-        // 3. ILOVA HOLATI (STATE)
+        // 3. KO'P TILLILIK (UZ / RU / EN) VA HOLAT
         // ==========================================
+        const i18n = {
+            uz: {
+                brand_subtitle: "Mening Obod Shahrim",
+                nav_home: "Asosiy",
+                nav_map: "Xarita",
+                nav_officials: "Mas'ullar",
+                btn_login: "Kirish",
+                hero_badge: "AI + Xalq va Shahar Xizmatlari Hamkorligi",
+                hero_title: "Shahrimizni AI bilan birgalikda obod qilamiz",
+                hero_desc: "Singan asfalt, nosoz svetofor yoki o‘chgan chiroqni rasmga oling — BrightCity AI rasmni aniq tekshiradi, xavf darajasini baholaydi va real-time bazada Urganch xizmatlariga yetkazadi.",
+                btn_report: "Muammo yuborish",
+                btn_open_map: "Xaritada ko‘rish",
+                stat_total: "Jami murojaatlar",
+                stat_progress: "Jarayonda",
+                stat_fixed: "Hal qilindi",
+                filter_all: "Barchasi",
+                status_new: "Yangi",
+                status_progress: "Jarayonda",
+                status_fixed: "Hal qilindi",
+                status_new_opt: "🔴 Yangi (Ko‘rib chiqilmoqda)",
+                status_progress_opt: "🟡 Jarayonda (Brigada ishlamoqda)",
+                status_fixed_opt: "🟢 Hal qilindi (Ta'mirlandi)",
+                cat_all: "Hamma soha",
+                cat_road: "🕳️ Yo‘llar",
+                cat_traffic: "🚦 Svetofor",
+                cat_light: "💡 Yoritish",
+                cat_city: "🌳 Obodonlashtirish",
+                btn_back_list: "Ro‘yxatga qaytish",
+                map_urgench_lock: "Faqat Urganch hududi",
+                btn_risk_zones: "AI Xavf zonalari",
+                btn_my_location: "Mening joylashuvim",
+                btn_report_here: "Shu nuqtadan yuborish",
+                gov_login_title: "Mas'ullar Xizmat Portali",
+                gov_login_desc: "Shahar hokimligi, yo‘l va obodonlashtirish idorasi xodimlari uchun yopiq bo‘lim",
+                gov_id_label: "Xodim Logini (ID)",
+                gov_pin_label: "Parol (PIN-kod)",
+                gov_btn_enter: "Xizmat paneliga kirish",
+                gov_demo_fill: "Demo login va parolni avtomatik kiritish (OBOD-01 / 2026)",
+                btn_back_home: "Bosh sahifaga qaytish",
+                agency_badge: "Mas'ullar Ishchi Kabineti",
+                agency_title: "Ishlarni Boshqarish va Tahrirlash",
+                agency_officer: "Mas'ul xodim:",
+                btn_export_csv: "CSV Yuklash",
+                btn_seed_demo: "Demo yuklash",
+                btn_view_site: "Saytni ko‘rish",
+                btn_logout: "Chiqish",
+                ai_brief_badge: "BrightCity AI Tahlil & Tavsiya",
+                btn_ai_refresh: "AI yangilash",
+                agency_table_title: "Murojaatlar ro‘yxati (AI ustuvorlik bo‘yicha)",
+                agency_table_sub: "Har bir murojaatni tahrirlashingiz, brigada biriktirishingiz va AI orqali ta'mirni tasdiqlashingiz mumkin",
+                th_issue: "Rasm & Muammo",
+                th_location: "Manzil & Mas'ul izohi",
+                th_votes: "Ovozlar",
+                th_status: "Holat",
+                th_actions: "Tahrirlash / Boshqaruv",
+                tg_step_title: "Telegram orqali tezkor kirish:",
+                tg_step_1: "Pastdagi tugmani bosib @brightcityuzbot ga o‘ting va Start bosing.",
+                tg_step_2: "Botda kontaktingizni ulashing va ism-familiyangizni kiriting.",
+                tg_step_3: "Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!",
+                tg_open_bot: "@brightcityuzbot orqali kirish",
+                tg_demo_login: "Demo profil bilan tezkor kirish",
+                modal_report_title: "AI bilan muammo yuborish",
+                modal_report_sub: "Aniq va yorug‘ rasm yuklang — BrightCity AI haqiqiyligini tekshiradi",
+                label_photo: "1. Muammo rasmi *",
+                btn_demo_photo: "Demo rasm + AI",
+                photo_upload_hint: "Kameradan olish yoki rasm tanlash",
+                label_category: "2. Muammo toifasi",
+                label_street: "3. Manzil / Mo‘ljal *",
+                label_issue_title: "4. Muammo sarlavhasi (AI avtomatik to‘ldiradi)",
+                label_desc: "5. Qisqacha izoh",
+                btn_cancel: "Bekor qilish",
+                btn_submit: "Yuborish",
+                edit_modal_title: "Murojaatni tahrirlash",
+                edit_title_label: "Muammo sarlavhasi",
+                edit_street_label: "Manzil",
+                edit_status_label: "Ish holati",
+                edit_note_label: "Mas'ul idora izohi / Brigada hisoboti",
+                edit_after_photo_label: "Ta'mirlanganidan keyingi rasm",
+                btn_demo_after: "Demo ta'mir rasmi",
+                btn_ai_verify: "AI: Oldin va Keyin rasmlarni tekshirish",
+                btn_delete: "O‘chirish",
+                btn_delete_confirm: "Tasdiqlash (O‘chirish)",
+                btn_save: "Saqlash",
+                btn_edit: "Tahrirlash",
+                btn_details: "Batafsil",
+                btn_vote: "Tasdiqlash",
+                btn_voted: "Tasdiqlangan",
+                btn_on_map: "Xaritada",
+                label_before: "OLDIN",
+                label_after: "KEYIN",
+                official_note_prefix: "Mas'ul izohi:",
+                ai_severity_label: "AI Xavf:",
+                ai_seen_label: "AI ko‘rgan tasvir:",
+                ai_retry: "Qayta tekshirish",
+                empty_list: "Bu filtr bo‘yicha muammolar topilmadi",
+                empty_first_title: "Hozircha murojaatlar yo‘q",
+                empty_first_desc: "Shahrimizdagi birinchi muammoni rasmga olib yuboring va o‘zgarishni boshlang!",
+                toast_photo_required: "⚠️ Avval muammo rasmini yuklang yoki Demo rasmni bosing",
+                toast_ai_invalid: "🚫 AI bu rasmni shahar muammosi sifatida tasdiqlamadi",
+                toast_ai_wait: "⏳ BrightCity AI rasmni tekshirib bo‘lishini kuting...",
+                toast_gps_outside: "📍 GPS Urganch tashqarisida — xarita Urganch markaziga qaratildi",
+                toast_demo_seeded: "✨ Urganch demo ma'lumotlari bulutli bazaga yuklandi",
+                ph_search: "Qidirish...",
+                ph_street: "Al-Xorazmiy ko‘chasi",
+                ph_issue_title: "Masalan: Asfalt qoplamasidagi chuqur",
+                ph_official_note: "Masalan: 2-sonli yo‘l ta'mirlash brigadasi biriktirildi...",
+                rewards_title: "BrightCity Bonuslari",
+                rewards_claim: "Olish",
+                rewards_claimed: "Faollashtirildi"
+            },
+            ru: {
+                brand_subtitle: "Мой Благоустроенный Город",
+                nav_home: "Главная",
+                nav_map: "Карта",
+                nav_officials: "Службы",
+                btn_login: "Войти",
+                hero_badge: "ИИ + Сотрудничество граждан и городских служб",
+                hero_title: "Сделаем наш город лучше с помощью ИИ",
+                hero_desc: "Сфотографируйте яму, светофор или фонарь — BrightCity AI проверит подлинность фото, оценит опасность и передаст в службы Ургенча.",
+                btn_report: "Сообщить о проблеме",
+                btn_open_map: "Открыть карту",
+                stat_total: "Всего обращений",
+                stat_progress: "В работе",
+                stat_fixed: "Решено",
+                filter_all: "Все",
+                status_new: "Новые",
+                status_progress: "В работе",
+                status_fixed: "Решено",
+                status_new_opt: "🔴 Новое (На рассмотрении)",
+                status_progress_opt: "🟡 В работе (Бригада выехала)",
+                status_fixed_opt: "🟢 Решено (Отремонтировано)",
+                cat_all: "Все сферы",
+                cat_road: "🕳️ Дороги",
+                cat_traffic: "🚦 Светофоры",
+                cat_light: "💡 Освещение",
+                cat_city: "🌳 Благоустройство",
+                btn_back_list: "Вернуться к списку",
+                map_urgench_lock: "Только зона Ургенча",
+                btn_risk_zones: "ИИ Зоны риска",
+                btn_my_location: "Моё местоположение",
+                btn_report_here: "Отправить с этой точки",
+                gov_login_title: "Портал Городских Служб",
+                gov_login_desc: "Закрытый раздел для сотрудников хокимията, дорожных и коммунальных служб",
+                gov_id_label: "Логин сотрудника (ID)",
+                gov_pin_label: "Пароль (PIN-код)",
+                gov_btn_enter: "Войти в панель",
+                gov_demo_fill: "Автозаполнение демо-доступа (OBOD-01 / 2026)",
+                btn_back_home: "На главную страницу",
+                agency_badge: "Рабочий кабинет службы",
+                agency_title: "Управление и редактирование работ",
+                agency_officer: "Ответственный:",
+                btn_export_csv: "Экспорт CSV",
+                btn_seed_demo: "Загрузить демо",
+                btn_view_site: "На сайт",
+                btn_logout: "Выйти",
+                ai_brief_badge: "ИИ-аналитика и рекомендации",
+                btn_ai_refresh: "Обновить ИИ",
+                agency_table_title: "Список обращений (по ИИ-приоритету)",
+                agency_table_sub: "Редактируйте обращения, назначайте бригады и проверяйте ремонт через ИИ-сравнение фото",
+                th_issue: "Фото и проблема",
+                th_location: "Адрес и комментарий службы",
+                th_votes: "Голоса",
+                th_status: "Статус",
+                th_actions: "Редактирование",
+                tg_step_title: "Быстрый вход через Telegram:",
+                tg_step_1: "Нажмите кнопку ниже, перейдите в @brightcityuzbot и нажмите Start.",
+                tg_step_2: "Поделитесь контактом и введите ваше имя и фамилию.",
+                tg_step_3: "Нажмите кнопку входа от бота — вы автоматически войдёте на сайт!",
+                tg_open_bot: "Войти через @brightcityuzbot",
+                tg_demo_login: "Быстрый демо-вход",
+                modal_report_title: "Сообщить о проблеме с ИИ",
+                modal_report_sub: "Загрузите чёткое фото — BrightCity AI проверит его подлинность",
+                label_photo: "1. Фото проблемы *",
+                btn_demo_photo: "Демо-фото + ИИ",
+                photo_upload_hint: "Сделать фото или выбрать из галереи",
+                label_category: "2. Категория",
+                label_street: "3. Адрес / Ориентир *",
+                label_issue_title: "4. Заголовок проблемы (заполняет ИИ)",
+                label_desc: "5. Краткое описание",
+                btn_cancel: "Отмена",
+                btn_submit: "Отправить",
+                edit_modal_title: "Редактировать обращение",
+                edit_title_label: "Заголовок проблемы",
+                edit_street_label: "Адрес",
+                edit_status_label: "Статус работы",
+                edit_note_label: "Комментарий службы / Отчёт бригады",
+                edit_after_photo_label: "Фото после ремонта",
+                btn_demo_after: "Демо-фото ремонта",
+                btn_ai_verify: "ИИ: Проверить фото До и После",
+                btn_delete: "Удалить",
+                btn_delete_confirm: "Подтвердить удаление",
+                btn_save: "Сохранить",
+                btn_edit: "Изменить",
+                btn_details: "Подробнее",
+                btn_vote: "Подтвердить",
+                btn_voted: "Подтверждено",
+                btn_on_map: "На карте",
+                label_before: "ДО",
+                label_after: "ПОСЛЕ",
+                official_note_prefix: "Ответ службы:",
+                ai_severity_label: "ИИ Риск:",
+                ai_seen_label: "ИИ видит на фото:",
+                ai_retry: "Проверить снова",
+                empty_list: "По этому фильтру обращений не найдено",
+                empty_first_title: "Обращений пока нет",
+                empty_first_desc: "Сфотографируйте первую проблему в городе и отправьте её на карту!",
+                toast_photo_required: "⚠️ Сначала загрузите фото или нажмите Демо-фото",
+                toast_ai_invalid: "🚫 ИИ не распознал городскую проблему на этом фото",
+                toast_ai_wait: "⏳ Дождитесь завершения ИИ-проверки фото...",
+                toast_gps_outside: "📍 GPS вне Ургенча — точка установлена в центре Ургенча",
+                toast_demo_seeded: "✨ Демо-данные Ургенча загружены в облако",
+                ph_search: "Поиск...",
+                ph_street: "Улица Аль-Хорезми",
+                ph_issue_title: "Например: Яма на асфальте",
+                ph_official_note: "Например: Направлена дорожная бригада №2...",
+                rewards_title: "Бонусы BrightCity",
+                rewards_claim: "Получить",
+                rewards_claimed: "Активировано"
+            },
+            en: {
+                brand_subtitle: "My Smart & Clean City",
+                nav_home: "Home",
+                nav_map: "Map",
+                nav_officials: "Officials",
+                btn_login: "Sign In",
+                hero_badge: "AI + Citizens & City Services Partnership",
+                hero_title: "Building a brighter city with AI",
+                hero_desc: "Snap a pothole, broken traffic light, or dark street — BrightCity AI verifies the photo, scores risk, and syncs it to Urgench city teams.",
+                btn_report: "Report Issue",
+                btn_open_map: "View Map",
+                stat_total: "Total Reports",
+                stat_progress: "In Progress",
+                stat_fixed: "Resolved",
+                filter_all: "All",
+                status_new: "New",
+                status_progress: "In Progress",
+                status_fixed: "Resolved",
+                status_new_opt: "🔴 New (Pending Review)",
+                status_progress_opt: "🟡 In Progress (Crew Dispatched)",
+                status_fixed_opt: "🟢 Resolved (Repaired)",
+                cat_all: "All Categories",
+                cat_road: "🕳️ Roads",
+                cat_traffic: "🚦 Traffic Lights",
+                cat_light: "💡 Streetlights",
+                cat_city: "🌳 City Care",
+                btn_back_list: "Back to Feed",
+                map_urgench_lock: "Urgench Zone Only",
+                btn_risk_zones: "AI Risk Zones",
+                btn_my_location: "My Location",
+                btn_report_here: "Report at this pin",
+                gov_login_title: "City Officials Portal",
+                gov_login_desc: "Restricted dashboard for road authority and municipal maintenance officers",
+                gov_id_label: "Officer ID",
+                gov_pin_label: "Password (PIN)",
+                gov_btn_enter: "Sign in to Dashboard",
+                gov_demo_fill: "Auto-fill demo credentials (OBOD-01 / 2026)",
+                btn_back_home: "Back to Home",
+                agency_badge: "Officials Control Center",
+                agency_title: "Manage & Edit City Works",
+                agency_officer: "Officer:",
+                btn_export_csv: "Export CSV",
+                btn_seed_demo: "Load Demo",
+                btn_view_site: "Public View",
+                btn_logout: "Log Out",
+                ai_brief_badge: "BrightCity AI Dispatch Brief",
+                btn_ai_refresh: "Refresh AI",
+                agency_table_title: "AI-Prioritized Issue Queue",
+                agency_table_sub: "Edit details, assign crews, or verify repairs using AI Before-vs-After comparison",
+                th_issue: "Photo & Issue",
+                th_location: "Address & Official Note",
+                th_votes: "Votes",
+                th_status: "Status",
+                th_actions: "Edit / Actions",
+                tg_step_title: "Quick sign-in via Telegram:",
+                tg_step_1: "Tap the button below to open @brightcityuzbot and press Start.",
+                tg_step_2: "Share your contact and enter your full name inside the bot.",
+                tg_step_3: "Click the login link from the bot to sign in automatically!",
+                tg_open_bot: "Continue with @brightcityuzbot",
+                tg_demo_login: "Quick demo sign-in",
+                modal_report_title: "AI-Powered Issue Report",
+                modal_report_sub: "Upload a clear photo — BrightCity AI verifies authenticity and attaches Urgench GPS",
+                label_photo: "1. Issue Photo *",
+                btn_demo_photo: "Demo Photo + AI",
+                photo_upload_hint: "Take a photo or choose from gallery",
+                label_category: "2. Category",
+                label_street: "3. Street / Landmark *",
+                label_issue_title: "4. Issue Title (auto-filled by AI)",
+                label_desc: "5. Short Description",
+                btn_cancel: "Cancel",
+                btn_submit: "Submit",
+                edit_modal_title: "Edit Issue Record",
+                edit_title_label: "Issue Title",
+                edit_street_label: "Street Address",
+                edit_status_label: "Work Status",
+                edit_note_label: "Official Crew Note / Progress Update",
+                edit_after_photo_label: "After-Repair Photo",
+                btn_demo_after: "Demo After Photo",
+                btn_ai_verify: "AI: Verify Before vs After Repair",
+                btn_delete: "Delete",
+                btn_delete_confirm: "Confirm Delete",
+                btn_save: "Save Changes",
+                btn_edit: "Edit",
+                btn_details: "Details",
+                btn_vote: "Upvote",
+                btn_voted: "Upvoted",
+                btn_on_map: "On Map",
+                label_before: "BEFORE",
+                label_after: "AFTER",
+                official_note_prefix: "Official note:",
+                ai_severity_label: "AI Risk:",
+                ai_seen_label: "AI observed:",
+                ai_retry: "Retry AI Check",
+                empty_list: "No issues found for this filter",
+                empty_first_title: "No reports yet",
+                empty_first_desc: "Be the first to snap a photo and report a city issue!",
+                toast_photo_required: "⚠️ Please upload an issue photo or click Demo Photo first",
+                toast_ai_invalid: "🚫 AI flagged this image as not a city infrastructure issue",
+                toast_ai_wait: "⏳ Please wait for BrightCity AI to finish checking the photo...",
+                toast_gps_outside: "📍 GPS outside Urgench — pinned to Urgench Center",
+                toast_demo_seeded: "✨ Urgench demo dataset loaded to cloud",
+                ph_search: "Search...",
+                ph_street: "Al-Khwarizmi Street",
+                ph_issue_title: "e.g., Pothole on asphalt road",
+                ph_official_note: "e.g., Road repair crew #2 dispatched...",
+                rewards_title: "BrightCity Rewards",
+                rewards_claim: "Redeem",
+                rewards_claimed: "Redeemed"
+            }
+        };
+
         let currentLang = (() => {
             try { return localStorage.getItem('brightcity_lang') || 'uz'; } catch (e) { return 'uz'; }
         })();
@@ -3070,7 +3095,13 @@ CRITICAL ANTI-HALLUCINATION RULES:
                 }
 
                 const userPrompt = `Carefully inspect this uploaded image and return strict JSON following all anti-hallucination rules. Do NOT assume any damage exists unless you directly see it in the image.`;
-                const { parsed, model } = await callGeminiJson([imagePart, { text: userPrompt }], systemPrompt, schema, 0.0);
+                const { parsed, model } = await callGeminiJson(
+                    [imagePart, { text: userPrompt }],
+                    systemPrompt,
+                    schema,
+                    0.0,
+                    (msg) => { statusEl.textContent = msg; }
+                );
 
                 isAiAnalyzing = false;
                 const validCats = ['road', 'traffic', 'light', 'city'];
