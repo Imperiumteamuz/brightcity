@@ -1,12 +1,11 @@
-"""
-BrightCity — Mening Obod Shahrim (@brightcityuzbot)
-Telegram orqali ro'yxatdan o'tish va saytga avtomatik ulash (Magic Link) boti.
-Bulutli serverda (Render.com) 24/7 ishlashga moslashtirilgan.
-"""
 
+BrightCity — Mening Obod Shahrim (@brightcityuzbot)
+import json
 import os
 import threading
+import urllib.error
 import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import telebot
 from telebot import types
@@ -14,10 +13,11 @@ from telebot import types
 # ==========================================================
 # 1. SOZLAMALAR
 # ==========================================================
-# Bulutli serverda (Render) token Environment Variables orqali olinadi.
-# Kompyuterda tekshirmoqchi bo'lsangiz, bo'sh qo'shtirnoq ichiga yozishingiz mumkin
-# (lekin GitHub'ga yuklaganda bo'sh qoldiring!).
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
+# Bulutli serverda (Render) token va AI kalit Environment Variables orqali olinadi.
+# (GitHub'ga yuklaganda bu joylar bo'sh turadi!)
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = "gemini-3-flash-preview"
 
 # Sizning GitHub Pages sayt manzilingiz:
 SITE_URL = "https://imperiumteamuz.github.io/brightcity/"
@@ -32,14 +32,95 @@ user_sessions = {}
 
 
 # ==========================================================
-# 2. BULUTLI SERVER (RENDER) UCHUN KICHIK WEB-SERVER
+# 2. BULUTLI SERVER (RENDER) UCHUN WEB-SERVER VA XAVFSIZ AI PROXY
 # ==========================================================
 class HealthCheckHandler(BaseHTTPRequestHandler):
+    def _send_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_cors_headers()
+        self.end_headers()
+
     def do_GET(self):
+        if self.path.rstrip("/") == "/api/health":
+            payload = json.dumps({
+                "ok": True,
+                "aiConfigured": bool(GEMINI_API_KEY),
+                "model": GEMINI_MODEL
+            }).encode("utf-8")
+            self.send_response(200)
+            self._send_cors_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         self.send_response(200)
+        self._send_cors_headers()
         self.send_header("Content-type", "text/plain; charset=utf-8")
         self.end_headers()
-        self.wfile.write("BrightCity Bot 24/7 ishlamoqda!".encode("utf-8"))
+        status = "AI: YOQILGAN" if GEMINI_API_KEY else "AI: GEMINI_API_KEY kiritilmagan"
+        self.wfile.write(f"BrightCity Bot + AI Server 24/7 ishlamoqda! ({status})".encode("utf-8"))
+
+    def do_POST(self):
+        if self.path.rstrip("/") != "/api/gemini":
+            self.send_response(404)
+            self._send_cors_headers()
+            self.end_headers()
+            return
+
+        if not GEMINI_API_KEY:
+            err = json.dumps({
+                "error": {"message": "Render serverda GEMINI_API_KEY Environment Variable kiritilmagan."}
+            }).encode("utf-8")
+            self.send_response(503)
+            self._send_cors_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(err)
+            return
+
+        try:
+            content_length = int(self.headers.get("Content-Length", 0))
+            if content_length <= 0 or content_length > 12 * 1024 * 1024:
+                raise ValueError("So'rov hajmi noto'g'ri")
+            raw_body = self.rfile.read(content_length)
+
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+            req = urllib.request.Request(
+                url,
+                data=raw_body,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": GEMINI_API_KEY,
+                },
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                resp_body = resp.read()
+                self.send_response(resp.status)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(resp_body)
+        except urllib.error.HTTPError as http_err:
+            err_body = http_err.read()
+            self.send_response(http_err.code)
+            self._send_cors_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(err_body)
+        except Exception as exc:
+            err = json.dumps({"error": {"message": str(exc)}}).encode("utf-8")
+            self.send_response(500)
+            self._send_cors_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(err)
 
     def log_message(self, format, *args):
         # Keraksiz loglarni yashirish
