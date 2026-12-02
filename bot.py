@@ -9,7 +9,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 import telebot
 from telebot import types
 
@@ -20,7 +20,12 @@ from telebot import types
 # (GitHub'ga yuklaganda bu joylar bo'sh turadi!)
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
-GEMINI_MODELS = ["gemini-3-flash-preview", "gemini-2.5-flash"]
+GEMINI_MODELS = [
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-flash-latest",
+]
 GEMINI_MODEL = GEMINI_MODELS[0]
 # Sizning GitHub Pages sayt manzilingiz:
 SITE_URL = "https://imperiumteamuz.github.io/brightcity/"
@@ -103,7 +108,7 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
                     method="POST",
                 )
                 try:
-                    with urllib.request.urlopen(req, timeout=25) as resp:
+                    with urllib.request.urlopen(req, timeout=14) as resp:
                         resp_body = resp.read()
                         self.send_response(resp.status)
                         self._send_cors_headers()
@@ -112,10 +117,14 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
                         self.wfile.write(resp_body)
                         return
                 except urllib.error.HTTPError as http_err:
-                    last_http_err = (http_err.code, http_err.read())
-                    if http_err.code in (404, 429, 500, 503):
+                    err_bytes = http_err.read()
+                    last_http_err = (http_err.code, err_bytes)
+                    if http_err.code in (404, 429, 500, 502, 503, 504):
                         continue
                     break
+                except Exception as net_err:
+                    last_http_err = (502, json.dumps({"error": {"message": str(net_err)}}).encode("utf-8"))
+                    continue
 
             if last_http_err:
                 self.send_response(last_http_err[0])
@@ -140,8 +149,8 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
 def start_health_server():
     port = int(os.environ.get("PORT", 8080))
     try:
-        server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
-        print(f"🌐 Server {port}-portda ishga tushdi.")
+        server = ThreadingHTTPServer(("0.0.0.0", port), HealthCheckHandler)
+        print(f"🌐 Ko'p oqimli AI Server {port}-portda ishga tushdi.")
         server.serve_forever()
     except OSError:
         # Lokal kompyuterda port band bo'lsa ham bot ishlashda davom etadi
