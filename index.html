@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz" class="scroll-smooth">
+<html lang="uz">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -41,12 +41,23 @@
             --bottom-nav-h: 68px;
         }
 
-        html, body {
+        html {
             font-family: 'Inter', sans-serif;
             -webkit-tap-highlight-color: transparent;
-            overflow-x: hidden;
-            max-width: 100vw;
-            overscroll-behavior-y: contain;
+            text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: clip;
+            width: 100%;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Telefonlarda 300ms kechikishni yo'qotish */
+        button, a, [role="button"], input, select, textarea {
+            touch-action: manipulation;
         }
 
         /* iOS Safari input bosilganda ekran kattalashib ketmasligi uchun */
@@ -63,18 +74,56 @@
             padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         }
 
+        /* Ekran tashqarisidagi kartochkalarni bo'yamaslik (60/120fps scroll) */
+        .issue-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 1px 380px;
+            contain: layout style paint;
+        }
+
+        /* Modallar ichida silliq va ajratilgan skroll */
+        .modal-scroll {
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Fixed/Sticky panellar uchun GPU tezlashuvi */
+        .gpu-bar {
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+        }
+
         @keyframes sheetSlideUp {
             from {
                 opacity: 0;
-                transform: translateY(28px);
+                transform: translate3d(0, 24px, 0);
             }
             to {
                 opacity: 1;
-                transform: translateY(0);
+                transform: translate3d(0, 0, 0);
             }
         }
         .native-sheet {
-            animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            animation: sheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        /* PC versiyada chiroyli ingichka scrollbar */
+        @media (min-width: 768px) {
+            ::-webkit-scrollbar {
+                width: 8px;
+                height: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: rgba(148, 163, 184, 0.45);
+                border-radius: 9999px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(16, 185, 129, 0.65);
+            }
         }
 
         #map {
@@ -90,27 +139,27 @@
             justify-content: center;
             border-radius: 50%;
             border: 3px solid white;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-            transition: transform 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.18s ease;
         }
         .custom-pin:hover {
-            transform: scale(1.18);
+            transform: scale(1.15);
             z-index: 1000 !important;
         }
         .pulse-red {
-            animation: pulse-ring 2s infinite;
+            animation: pulse-ring 2.2s infinite;
         }
         @keyframes pulse-ring {
-            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
-            70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
             100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
         .pulse-blue {
-            animation: pulse-blue-ring 2s infinite;
+            animation: pulse-blue-ring 2.2s infinite;
         }
         @keyframes pulse-blue-ring {
-            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.65); }
-            70% { box-shadow: 0 0 0 14px rgba(37, 99, 235, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
             100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
         }
 
@@ -121,65 +170,16 @@
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
     </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col min-h-[100dvh] transition-colors duration-300 select-none sm:select-auto">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col select-none sm:select-auto">
 
     <!-- ===================================================== -->
     <!-- YUQORI NAVIGATSIYA PANELI (NATIVE APP BAR)           -->
     <!-- ===================================================== -->
-    <header id="app-header" class="sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 pt-safe pb-2.5 flex items-center justify-between gap-2 z-40 transition-colors duration-300">
-        <!-- Logo -->
-        <div onclick="showCitizenFeed()" class="flex items-center gap-2 cursor-pointer min-w-0 shrink">
-            <div class="bg-gradient-to-tr from-emerald-500 to-teal-400 w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-md shadow-emerald-500/20 shrink-0">
-                <i data-lucide="building-2" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
-            </div>
-            <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                    <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-                        BrightCity
-                    </h1>
-                    <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 rounded-full">
-                        Urganch AI
-                    </span>
-                </div>
-                <p data-i18n="brand_subtitle" class="hidden min-[380px]:block text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 leading-tight truncate">Mening Obod Shahrim</p>
-            </div>
-        </div>
-
-        <!-- O'ng tomon: AI Holati, Til, Tun rejimi, Xarita, Kirish, Mas'ullar -->
-        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- AI Holati & Sozlash tugmasi -->
-            <button onclick="openAiConfigModal()" id="btn-ai-status" title="AI Server / API Key sozlash" class="h-9 flex items-center gap-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 px-2 sm:px-2.5 rounded-xl text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-all active:scale-95">
-                <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                <span id="ai-status-label" class="hidden sm:inline">AI...</span>
-                <span class="sm:hidden">AI</span>
-            </button>
-
-            <!-- Til tanlash (UZ / RU / EN) -->
-            <div class="h-9 flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200/80 dark:border-slate-700">
-                <button onclick="setLanguage('uz')" id="lang-uz" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all">UZ</button>
-                <button onclick="setLanguage('ru')" id="lang-ru" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all">RU</button>
-                <button onclick="setLanguage('en')" id="lang-en" class="px-1.5 sm:px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold transition-all">EN</button>
-            </div>
-
-            <!-- Tun / Kun rejimi tugmasi -->
-            <button onclick="toggleTheme()" id="btn-theme-toggle" title="Tun / Kun rejimi" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95">
-                <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-                <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-            </button>
-
-            <!-- Xaritada ko'rish (Desktop & Tablet) -->
-            <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden md:flex h-9 items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 font-semibold px-3 rounded-xl text-xs transition-all active:scale-95">
-                <i data-lucide="map" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                <span data-i18n="nav_map">Xarita</span>
-            </button>
-
-            <!-- Telegram Kirish (Kirilmagan) -->
-            <button id="btn-telegram-login" onclick="openTelegramModal()" class="h-9 flex items-center gap-1.5 bg-[#24A1DE] hover:bg-[#1d8ec4] text-white font-semibold px-2.5 sm:px-3 rounded-xl text-xs shadow-sm shadow-[#24A1DE]/25 transition-all active:scale-95">
-                <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                <span data-i18n="btn_login" class="hidden sm:inline">Kirish</span>
+    <header id="app-header" class="gpu-bar sticky top-0 bg-white/[0.97] dark:bg-slate-900/[0.97] md:bg-white/90 md:dark:bg-slate-900/90 md:backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 pt-safe pb-2.5 flex items-center justify-between gap-2 z-40">
             </button>
 
             <!-- Foydalanuvchi Profili & Bonuslar (Kirilgan) -->
@@ -218,7 +218,7 @@
         <section class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-slate-900 dark:from-slate-900 dark:via-emerald-950 dark:to-slate-900 p-4 sm:p-8 text-white shadow-xl shadow-emerald-900/10 border border-emerald-500/20">
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
                 <div class="max-w-xl space-y-2">
-                    <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-emerald-100 text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-1 rounded-full">
+                    <span class="inline-flex items-center gap-1.5 bg-white/15 text-emerald-100 text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-1 rounded-full">
                         <span id="db-status-dot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
                         <span data-i18n="hero_badge" class="truncate">AI + Xalq va Shahar Xizmatlari Hamkorligi</span>
                         <span id="db-status-text" class="text-emerald-200/90 font-semibold border-l border-white/20 pl-2 shrink-0">⏳ Baza...</span>
@@ -233,11 +233,11 @@
 
                 <!-- 2 ta asosiy tugma -->
                 <div class="grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-2.5 shrink-0">
-                    <button onclick="openReportModal()" class="flex items-center justify-center gap-1.5 sm:gap-2 bg-white hover:bg-emerald-50 text-slate-900 font-bold px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-lg transition-all active:scale-95">
+                    <button onclick="openReportModal()" class="flex items-center justify-center gap-1.5 sm:gap-2 bg-white hover:bg-emerald-50 text-slate-900 font-bold px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm shadow-lg transition-transform duration-150 active:scale-95">
                         <i data-lucide="camera" class="w-4 h-4 text-rose-600 shrink-0"></i>
                         <span data-i18n="btn_report" class="truncate">Muammo yuborish</span>
                     </button>
-                    <button onclick="openMapView()" class="flex items-center justify-center gap-1.5 sm:gap-2 bg-slate-900/40 hover:bg-slate-900/60 backdrop-blur-md border border-white/25 text-white font-bold px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm transition-all active:scale-95">
+                    <button onclick="openMapView()" class="flex items-center justify-center gap-1.5 sm:gap-2 bg-slate-950/45 hover:bg-slate-950/65 border border-white/25 text-white font-bold px-3.5 sm:px-5 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl text-xs sm:text-sm transition-transform duration-150 active:scale-95">
                         <i data-lucide="map-pinned" class="w-4 h-4 text-emerald-300 shrink-0"></i>
                         <span data-i18n="btn_open_map" class="truncate">Xaritada ko‘rish</span>
                     </button>
@@ -246,15 +246,15 @@
 
             <!-- Ixcham Statistika -->
             <div class="relative z-10 grid grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-6 pt-4 sm:pt-5 border-t border-white/15">
-                <div class="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
+                <div class="bg-white/12 rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
                     <div data-i18n="stat_total" class="text-[10px] sm:text-[11px] text-emerald-100/80 truncate">Jami murojaatlar</div>
                     <div id="feed-stat-total" class="text-lg sm:text-2xl font-extrabold mt-0.5">0</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
+                <div class="bg-white/12 rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
                     <div data-i18n="stat_progress" class="text-[10px] sm:text-[11px] text-emerald-100/80 truncate">Jarayonda</div>
                     <div id="feed-stat-progress" class="text-lg sm:text-2xl font-extrabold text-amber-300 mt-0.5">0</div>
                 </div>
-                <div class="bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
+                <div class="bg-white/12 rounded-xl sm:rounded-2xl p-2.5 sm:p-3 text-center sm:text-left">
                     <div data-i18n="stat_fixed" class="text-[10px] sm:text-[11px] text-emerald-100/80 truncate">Hal qilindi</div>
                     <div id="feed-stat-fixed" class="text-lg sm:text-2xl font-extrabold text-emerald-300 mt-0.5">0</div>
                 </div>
@@ -301,7 +301,7 @@
                         <i data-lucide="arrow-left" class="w-4 h-4"></i>
                         <span data-i18n="btn_back_list">Ro‘yxatga qaytish</span>
                     </button>
-                    <div class="hidden sm:flex items-center gap-1.5 bg-emerald-600/95 text-white text-xs font-bold px-3 py-2.5 rounded-2xl shadow-lg backdrop-blur-md">
+                    <div class="hidden sm:flex items-center gap-1.5 bg-emerald-600/95 text-white text-xs font-bold px-3 py-2.5 rounded-2xl shadow-lg">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                         <span data-i18n="map_urgench_lock">Faqat Urganch hududi</span>
                     </div>
@@ -323,7 +323,7 @@
 
         <!-- Pastki boshqaruv: Izoh + Mening joylashuvim -->
         <div class="absolute bottom-3 inset-x-3 sm:inset-x-5 z-20 flex items-end justify-between gap-2 pointer-events-none">
-            <div class="pointer-events-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 max-w-[260px]">
+            <div class="pointer-events-auto bg-white/95 dark:bg-slate-900/95 px-3.5 py-2.5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 max-w-[260px]">
                 <div class="flex items-center gap-2.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> <span data-i18n="status_new">Yangi</span></span>
                     <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="status_progress">Jarayon</span></span>
@@ -510,7 +510,7 @@
     <!-- ===================================================== -->
     <!-- MOBIL PASTKI NATIVE TAB-BAR (5 TUGMALI SIMMETRIK)     -->
     <!-- ===================================================== -->
-    <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-1.5 pt-1.5 pb-safe grid grid-cols-5 items-center z-40">
+    <nav id="mobile-bottom-nav" class="gpu-bar md:hidden fixed bottom-0 inset-x-0 bg-white/[0.98] dark:bg-slate-900/[0.98] border-t border-slate-200 dark:border-slate-800 px-1.5 pt-1.5 pb-safe grid grid-cols-5 items-center z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
         <button id="mob-nav-feed" onclick="showCitizenFeed()" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] active:scale-95 transition-transform">
             <i data-lucide="home" class="w-5 h-5"></i>
             <span data-i18n="nav_home" class="truncate max-w-full">Asosiy</span>
@@ -520,7 +520,7 @@
             <span data-i18n="nav_map" class="truncate max-w-full">Xarita</span>
         </button>
         <div class="flex justify-center">
-            <button onclick="openReportModal()" aria-label="Muammo yuborish" class="flex items-center justify-center -mt-6 bg-gradient-to-tr from-rose-600 to-rose-500 text-white w-13 h-13 p-3.5 rounded-2xl shadow-lg shadow-rose-600/35 ring-4 ring-white dark:ring-slate-900 active:scale-90 transition-transform">
+            <button onclick="openReportModal()" aria-label="Muammo yuborish" class="flex items-center justify-center -mt-6 bg-gradient-to-tr from-rose-600 to-rose-500 text-white w-14 h-14 rounded-2xl shadow-lg shadow-rose-600/35 ring-4 ring-white dark:ring-slate-900 active:scale-90 transition-transform">
                 <i data-lucide="plus" class="w-6 h-6"></i>
             </button>
         </div>
@@ -537,8 +537,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 1: TELEGRAM BOT (@brightcityuzbot) BOTTOM SHEET  -->
     <!-- ===================================================== -->
-    <div id="telegram-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTelegramModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 pb-safe">
+    <div id="telegram-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeTelegramModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 pb-safe">
             <div class="bg-[#24A1DE] text-white px-5 pt-2.5 pb-4 sm:py-4">
                 <div class="w-10 h-1 rounded-full bg-white/40 mx-auto mb-2.5 sm:hidden"></div>
                 <div class="flex items-center justify-between">
@@ -582,8 +582,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 2: YANGI MUAMMO YUBORISH (NATIVE BOTTOM SHEET)  -->
     <!-- ===================================================== -->
-    <div id="report-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeReportModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-lg w-full px-4 sm:px-6 pt-2.5 sm:pt-6 pb-safe shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto">
+    <div id="report-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeReportModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-lg w-full px-4 sm:px-6 pt-2.5 sm:pt-6 pb-safe shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto">
             <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2.5 sm:hidden"></div>
             <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -704,8 +704,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 3: MAS'ULLAR UCHUN TAHRIRLASH (BOTTOM SHEET)    -->
     <!-- ===================================================== -->
-    <div id="gov-edit-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeGovEditModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-lg w-full px-4 sm:px-6 pt-2.5 sm:pt-6 pb-safe shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto">
+    <div id="gov-edit-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeGovEditModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-lg w-full px-4 sm:px-6 pt-2.5 sm:pt-6 pb-safe shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto">
             <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto mb-2.5 sm:hidden"></div>
             <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-2.5">
@@ -763,9 +763,9 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <button type="button" onclick="deleteIssueFromEdit()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1">
+                    <button type="button" id="btn-delete-issue" onclick="deleteIssueFromEdit()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
-                        <span data-i18n="btn_delete">O‘chirish</span>
+                        <span id="btn-delete-label" data-i18n="btn_delete">O‘chirish</span>
                     </button>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="closeGovEditModal()" data-i18n="btn_cancel" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">Bekor</button>
@@ -781,8 +781,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 4: MUAMMO TAFSILOTLARI (NATIVE BOTTOM SHEET)    -->
     <!-- ===================================================== -->
-    <div id="detail-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div id="detail-modal-content" class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto pb-safe">
+    <div id="detail-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeDetailModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="detail-modal-content" class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[92dvh] overflow-y-auto pb-safe">
             <!-- JS orqali to'ldiriladi -->
         </div>
     </div>
@@ -790,8 +790,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 5: FUQARO BALLARI VA HAMKOR BONUSLARI (SHEET)   -->
     <!-- ===================================================== -->
-    <div id="rewards-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRewardsModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90dvh] overflow-y-auto pb-safe">
+    <div id="rewards-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeRewardsModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90dvh] overflow-y-auto pb-safe">
             <div class="bg-gradient-to-r from-amber-500 to-emerald-600 text-white px-5 pt-2.5 pb-4 sm:py-4">
                 <div class="w-10 h-1 rounded-full bg-white/40 mx-auto mb-2.5 sm:hidden"></div>
                 <div class="flex items-center justify-between">
@@ -824,8 +824,8 @@
     <!-- ===================================================== -->
     <!-- MODAL 6: AI SERVER / API KALIT SOZLAMALARI (SHEET)    -->
     <!-- ===================================================== -->
-    <div id="ai-config-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAiConfigModal()" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="native-sheet bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90dvh] overflow-y-auto pb-safe">
+    <div id="ai-config-modal" role="dialog" aria-modal="true" onclick="if(event.target===this) closeAiConfigModal()" class="fixed inset-0 bg-slate-950/70 md:backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="native-sheet modal-scroll bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 max-h-[90dvh] overflow-y-auto pb-safe">
             <div class="bg-slate-900 text-white px-5 pt-2.5 pb-4 sm:py-4">
                 <div class="w-10 h-1 rounded-full bg-white/30 mx-auto mb-2.5 sm:hidden"></div>
                 <div class="flex items-center justify-between">
@@ -1553,6 +1553,36 @@
         let demoPhotoIndex = 0;
 
         let cityIssues = [];
+        let pendingDeleteConfirm = false;
+        let iconsRafId = null;
+
+        // Lucide ikonlarini 1 kadrga jamlash (skroll va kliklarda qotmasligi uchun)
+        function scheduleIconsRefresh() {
+            if (iconsRafId) return;
+            iconsRafId = requestAnimationFrame(() => {
+                iconsRafId = null;
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    lucide.createIcons();
+                }
+            });
+        }
+
+        // Modal ochilganda orqa fon skrollini qulflash (telefonda silliq skroll uchun)
+        function syncModalScrollLock() {
+            const modalIds = [
+                'telegram-modal',
+                'report-modal',
+                'gov-edit-modal',
+                'detail-modal',
+                'rewards-modal',
+                'ai-config-modal'
+            ];
+            const hasOpenModal = modalIds.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+            document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+        }
 
         function findIssueById(id) {
             const target = String(id);
@@ -1600,7 +1630,7 @@
         function toggleTheme() {
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('brightcity_theme', isDark ? 'dark' : 'light');
-            lucide.createIcons();
+            scheduleIconsRefresh();
         }
 
         function setLanguage(lang) {
@@ -1734,7 +1764,15 @@
             const modal = document.getElementById('ai-config-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            syncModalScrollLock();
+            scheduleIconsRefresh();
+        }
+
+        function closeAiConfigModal() {
+            const modal = document.getElementById('ai-config-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            syncModalScrollLock();
         }
 
         function closeAiConfigModal() {
@@ -2202,7 +2240,52 @@
             if (activeEl) {
                 activeEl.className = "flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10px] font-bold text-emerald-600 dark:text-emerald-400 active:scale-95 transition-transform";
             }
-            lucide.createIcons();
+            scheduleIconsRefresh();
+        }
+
+        // ==========================================
+        // 7. RENDER FUNKSIYALARI
+        // ==========================================
+        function getFilteredIssues() {
+            return cityIssues.filter(issue => {
+                const matchStatus = currentFilter === 'all' || issue.status === currentFilter;
+                const matchCat = currentCategoryFilter === 'all' || issue.category === currentCategoryFilter;
+                return matchStatus && matchCat;
+            });
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'new') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_new'))}</span>`;
+            } else if (status === 'progress') {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_progress'))}</span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500 text-white shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-white"></span> ${escapeHtml(t('status_fixed'))}</span>`;
+            }
+        }
+
+        function getSeverityBadge(severity = 6) {
+            const sev = Math.max(1, Math.min(10, Number(severity) || 6));
+            const colorClass = sev >= 8
+                ? 'bg-rose-600 text-white'
+                : (sev >= 5 ? 'bg-amber-500 text-white' : 'bg-slate-800 text-white');
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${colorClass} shadow-sm">⚡ AI ${sev}/10</span>`;
+        }
+
+        function renderAll() {
+            const filtered = getFilteredIssues();
+
+            document.getElementById('feed-stat-total').textContent = cityIssues.length;
+            document.getElementById('feed-stat-progress').textContent = cityIssues.filter(i => i.status === 'progress').length;
+            document.getElementById('feed-stat-fixed').textContent = cityIssues.filter(i => i.status === 'fixed').length;
+
+            renderIssuesGrid(filtered);
+            if (map && markersLayer) {
+                renderMapMarkers(filtered);
+                renderRiskZones();
+            }
+            if (isGovLoggedIn) renderAgencyDashboard();
+            scheduleIconsRefresh();
         }
 
         // ==========================================
@@ -2296,15 +2379,15 @@
                 const isVoted = votedSet.has(String(issue.id));
 
                 return `
-                <article role="button" tabindex="0" onclick="openDetailModal('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetailModal('${safeId}');}" class="group bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden cursor-pointer transition-all shadow-sm hover:shadow-xl flex flex-col">
+                <article role="button" tabindex="0" onclick="openDetailModal('${safeId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetailModal('${safeId}');}" class="issue-card group bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-500 border border-slate-200/80 dark:border-slate-800 rounded-3xl overflow-hidden cursor-pointer transition-transform duration-200 md:hover:-translate-y-1 shadow-sm md:hover:shadow-xl active:scale-[0.99] flex flex-col">
                     <div class="relative h-48 bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                        <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+                        <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" alt="${title}" class="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>
                         <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
                             ${getStatusBadge(issue.status)}
                             ${getSeverityBadge(issue.severity)}
                         </div>
-                        <button onclick="event.stopPropagation(); viewIssueOnMap('${safeId}')" title="${escapeHtml(t('btn_on_map'))}" class="absolute top-3 right-3 bg-slate-900/70 hover:bg-emerald-600 text-white p-2 rounded-xl backdrop-blur-md transition-colors">
+                        <button onclick="event.stopPropagation(); viewIssueOnMap('${safeId}')" title="${escapeHtml(t('btn_on_map'))}" class="absolute top-3 right-3 bg-slate-900/80 hover:bg-emerald-600 text-white p-2 rounded-xl transition-colors">
                             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -2494,9 +2577,9 @@
                     const imgSrc = safeImageUrl(issue.beforeImg);
 
                     return `
-                    <div class="p-4 space-y-3">
+                    <div class="issue-card p-4 space-y-3">
                         <div class="flex items-start gap-3">
-                            <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal('${safeId}')" class="w-[72px] h-[72px] rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer">
+                            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal('${safeId}')" class="w-[72px] h-[72px] rounded-2xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 cursor-pointer">
                             <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     ${getStatusBadge(issue.status)}
@@ -2541,7 +2624,7 @@
                 <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                     <td class="py-3.5 px-4">
                         <div class="flex items-center gap-3">
-                            <img src="${imgSrc}" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal('${safeId}')" class="w-14 h-11 rounded-xl object-cover cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0">
+                            <img src="${imgSrc}" loading="lazy" decoding="async" onerror="this.src='${FALLBACK_IMG}'" onclick="openDetailModal('${safeId}')" class="w-14 h-11 rounded-xl object-cover cursor-pointer border border-slate-200 dark:border-slate-700 shrink-0">
                             <div>
                                 <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
                                     <span>${title}</span>
@@ -2577,7 +2660,48 @@
                     </td>
                 </tr>`;
             }).join('');
-            lucide.createIcons();
+            scheduleIconsRefresh();
+        }
+
+        function openGovEditModal(id) {
+            const issue = findIssueById(id);
+            if (!issue) return;
+
+            pendingDeleteConfirm = false;
+            const delLabel = document.getElementById('btn-delete-label');
+            if (delLabel) delLabel.textContent = t('btn_delete');
+
+            editAfterPhotoDataUrl = issue.afterImg || '';
+            document.getElementById('edit-issue-id').value = String(issue.id);
+            document.getElementById('edit-title').value = getLocalizedText(issue.title);
+            document.getElementById('edit-street').value = issue.street;
+            document.getElementById('edit-status').value = issue.status;
+            document.getElementById('edit-official-note').value = getLocalizedText(issue.officialNote) || '';
+            document.getElementById('edit-after-photo-input').value = '';
+
+            const afterPreview = document.getElementById('edit-after-preview');
+            if (editAfterPhotoDataUrl) {
+                afterPreview.src = safeImageUrl(editAfterPhotoDataUrl);
+                afterPreview.classList.remove('hidden');
+            } else {
+                afterPreview.classList.add('hidden');
+            }
+
+            document.getElementById('ai-verify-box').classList.add('hidden');
+
+            const modal = document.getElementById('gov-edit-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            syncModalScrollLock();
+            scheduleIconsRefresh();
+        }
+
+        function closeGovEditModal() {
+            pendingDeleteConfirm = false;
+            const modal = document.getElementById('gov-edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            syncModalScrollLock();
         }
 
         function openGovEditModal(id) {
@@ -2775,7 +2899,14 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
         }
 
         async function deleteIssueFromEdit() {
-            if (!confirm(t('toast_confirm_delete'))) return;
+            const delLabel = document.getElementById('btn-delete-label');
+            if (!pendingDeleteConfirm) {
+                pendingDeleteConfirm = true;
+                if (delLabel) delLabel.textContent = t('toast_confirm_delete').slice(0, 18) + '?';
+                showToast('⚠️ Tasdiqlash uchun «O‘chirish» tugmasini yana bir marta bosing', 'warning');
+                return;
+            }
+            pendingDeleteConfirm = false;
             const id = document.getElementById('edit-issue-id').value;
             cityIssues = cityIssues.filter(i => String(i.id) !== String(id));
             await window.CloudDB.deleteIssue(id);
@@ -2872,7 +3003,15 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
             const modal = document.getElementById('telegram-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            syncModalScrollLock();
+            scheduleIconsRefresh();
+        }
+
+        function closeTelegramModal() {
+            const modal = document.getElementById('telegram-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            syncModalScrollLock();
         }
 
         function closeTelegramModal() {
@@ -2961,7 +3100,8 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
             const modal = document.getElementById('report-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            syncModalScrollLock();
+            scheduleIconsRefresh();
 
             if (usePinnedMapPoint) {
                 document.getElementById('report-gps-status').textContent = "📍 Urganch Map Pin";
@@ -2976,6 +3116,7 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
             const modal = document.getElementById('report-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            syncModalScrollLock();
             resetReportFormUI();
         }
 
@@ -3444,7 +3585,16 @@ STRICT RULES:
             const modal = document.getElementById('detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            content.scrollTop = 0;
+            syncModalScrollLock();
+            scheduleIconsRefresh();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            syncModalScrollLock();
         }
 
         function closeDetailModal() {
@@ -3624,13 +3774,33 @@ STRICT RULES:
             const modal = document.getElementById('rewards-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            lucide.createIcons();
+            syncModalScrollLock();
+            scheduleIconsRefresh();
         }
 
         function closeRewardsModal() {
             const modal = document.getElementById('rewards-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            syncModalScrollLock();
+        }
+        let layoutRafId = null;
+        function syncLayoutMetrics() {
+            if (layoutRafId) return;
+            layoutRafId = requestAnimationFrame(() => {
+                layoutRafId = null;
+                const headerEl = document.getElementById('app-header');
+                const navEl = document.getElementById('mobile-bottom-nav');
+                if (headerEl) {
+                    document.documentElement.style.setProperty('--header-h', `${headerEl.offsetHeight}px`);
+                }
+                if (navEl && navEl.offsetHeight > 0) {
+                    document.documentElement.style.setProperty('--bottom-nav-h', `${navEl.offsetHeight}px`);
+                }
+                if (map && currentView === 'map') {
+                    map.invalidateSize();
+                }
+            });
         }
 
         function claimReward(rewardId) {
