@@ -8,6 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
     <title>BrightCity — Mening Obod Shahrim (AI + Cloud)</title>
 
     <!-- Tailwind CSS & Dark Mode Config -->
@@ -225,6 +228,12 @@
             <button id="btn-toggle-map-desktop" onclick="toggleMapView()" class="hidden md:flex h-9 items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700 font-semibold px-3 rounded-xl text-xs transition-all active:scale-95">
                 <i data-lucide="map" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
                 <span data-i18n="nav_map">Xarita</span>
+            </button>
+
+            <!-- PWA Ilovani o'rnatish tugmasi (O'rnatilmagan qurilmalarda chiqadi) -->
+            <button id="btn-install-pwa" onclick="installPwaApp()" class="hidden h-9 items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 sm:px-3 rounded-xl text-xs shadow-sm shadow-emerald-600/25 transition-all active:scale-95">
+                <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+                <span data-i18n="btn_install_app" class="hidden sm:inline">Ilova</span>
             </button>
 
             <!-- Telegram Kirish (Kirilmagan) -->
@@ -620,6 +629,19 @@
                     <span data-i18n="tg_open_bot">@brightcityuzbot orqali kirish</span>
                     <i data-lucide="external-link" class="w-4 h-4"></i>
                 </a>
+
+                <!-- Android APK ichidan kirish uchun 6 xonali kod -->
+                <form onsubmit="verifyTelegramCode(event)" class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 space-y-2.5">
+                    <label data-i18n="tg_code_title" class="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                        🔑 Ilova (APK) ichidamisiz? Bot bergan 6 xonali kodni kiriting:
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="tg-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-i18n-placeholder="tg_code_placeholder" placeholder="123456" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-center font-mono font-extrabold tracking-[0.25em] text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+                        <button type="submit" id="btn-verify-tg-code" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition-all active:scale-95">
+                            <span data-i18n="tg_code_btn">Tasdiqlash</span>
+                        </button>
+                    </div>
+                </form>
 
                 <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
                     <button type="button" onclick="shareTelegramContact()" class="py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
@@ -1318,6 +1340,10 @@
                 tg_step_3: "Bot yuborgan kirish tugmasini bosing — avtomatik saytga kirasiz!",
                 tg_open_bot: "@brightcityuzbot orqali kirish",
                 tg_demo_login: "Demo profil bilan tezkor kirish",
+                btn_install_app: "Ilova",
+                tg_code_title: "🔑 Ilova (APK) ichidamisiz? Bot bergan 6 xonali kodni kiriting:",
+                tg_code_placeholder: "123456",
+                tg_code_btn: "Tasdiqlash",
                 modal_report_title: "AI bilan muammo yuborish",
                 modal_report_sub: "Aniq va yorug‘ rasm yuklang — BrightCity AI tekshiradi",
                 label_photo: "1. Muammo rasmi *",
@@ -1426,6 +1452,10 @@
                 tg_step_3: "Нажмите кнопку входа от бота — вы автоматически войдёте на сайт!",
                 tg_open_bot: "Войти через @brightcityuzbot",
                 tg_demo_login: "Быстрый демо-вход",
+                btn_install_app: "Приложение",
+                tg_code_title: "🔑 В приложении (APK)? Введите 6-значный код от бота:",
+                tg_code_placeholder: "123456",
+                tg_code_btn: "Войти",
                 modal_report_title: "Сообщить о проблеме с ИИ",
                 modal_report_sub: "Загрузите чёткое фото — BrightCity AI проверит его",
                 label_photo: "1. Фото проблемы *",
@@ -1534,6 +1564,10 @@
                 tg_step_3: "Click the login link from the bot to sign in automatically!",
                 tg_open_bot: "Continue with @brightcityuzbot",
                 tg_demo_login: "Quick demo sign-in",
+                btn_install_app: "App",
+                tg_code_title: "🔑 Using the Android APK? Enter the 6-digit code from the bot:",
+                tg_code_placeholder: "123456",
+                tg_code_btn: "Verify",
                 modal_report_title: "AI-Powered Issue Report",
                 modal_report_sub: "Upload a clear, bright photo — BrightCity AI inspects it",
                 label_photo: "1. Issue Photo *",
@@ -3048,27 +3082,86 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
             badge.classList.remove('flex');
         }
 
-        // ==========================================
-        // 10. YANGI MUAMMO YUBORISH (QAT'IY AI TEKSHIRUV)
-        // ==========================================
-        function openReportModal(usePinnedMapPoint = false) {
-            if (!currentUser) {
-                showToast('⚠️ Avval @brightcityuzbot orqali kiring', 'warning');
-                openTelegramModal();
+        // APK ichida botdan olingan 6 xonali kod orqali kirish
+        async function verifyTelegramCode(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('tg-code-input');
+            const btnEl = document.getElementById('btn-verify-tg-code');
+            const code = (inputEl?.value || '').replace(/\D/g, '').trim();
+
+            if (code.length !== 6) {
+                showToast('⚠️ Bot yuborgan 6 xonali raqamni kiriting', 'warning');
                 return;
             }
-            const modal = document.getElementById('report-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            syncModalScrollLock();
-            scheduleIconsRefresh();
 
-            if (usePinnedMapPoint) {
-                document.getElementById('report-gps-status').textContent = "📍 Urganch Map Pin";
-                document.getElementById('report-gps-display').textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
-                checkNearbyDuplicate();
-            } else {
-                detectRealGPS(false);
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch(`${getRenderAiBaseUrl()}/api/auth/verify-code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok || !data.user) {
+                    throw new Error(data.error || 'Kod noto‘g‘ri yoki muddati tugagan');
+                }
+
+                let existingPoints = 100;
+                try {
+                    const prev = JSON.parse(localStorage.getItem('brightcity_user') || 'null');
+                    if (prev && prev.username === data.user.username && prev.points) {
+                        existingPoints = prev.points;
+                    }
+                } catch (e) {}
+
+                setLoggedInUser({
+                    fullName: data.user.fullName,
+                    username: data.user.username,
+                    phone: data.user.phone || '',
+                    points: existingPoints
+                });
+                if (inputEl) inputEl.value = '';
+                closeTelegramModal();
+                showToast(`✅ Xush kelibsiz, ${data.user.fullName}!`, 'telegram');
+            } catch (err) {
+                showToast(`❌ ${err.message}`, 'warning');
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        // PWA / Android Ilova o'rnatish taklifi
+        let deferredPwaPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            const installBtn = document.getElementById('btn-install-pwa');
+            if (installBtn && !window.matchMedia('(display-mode: standalone)').matches) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPwaPrompt = null;
+            const installBtn = document.getElementById('btn-install-pwa');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('flex');
+            }
+            showToast('🎉 BrightCity ilovasi o‘rnatildi!', 'telegram');
+        });
+
+        async function installPwaApp() {
+            if (!deferredPwaPrompt) return;
+            deferredPwaPrompt.prompt();
+            await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            const installBtn = document.getElementById('btn-install-pwa');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('flex');
             }
         }
 
@@ -3794,6 +3887,10 @@ STRICT RULES:
             updateNavigationHighlights();
             syncLayoutMetrics();
             wakeUpAndCheckAI();
+
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
 
             if (window.CloudDB && typeof window.CloudDB.init === 'function') {
                 window.CloudDB.init((cloudIssues) => {
