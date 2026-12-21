@@ -1,6 +1,6 @@
 """
 BrightCity — Mening Obod Shahrim (@brightcityuzbot)
-24/7 Telegram Bot + Xavfsiz Gemini AI Proxy (Render.com)
+24/7 Telegram Bot + Tezkor va Xavfsiz Gemini AI Proxy (Render.com)
 """
 
 import json
@@ -11,15 +11,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import telebot
 from telebot import types
+
+try:
+    import requests
+    _http_session = requests.Session()
+except Exception:
+    requests = None
+    _http_session = None
 
 # ==========================================================
 # 1. SOZLAMALAR
 # ==========================================================
-# Bulutli serverda (Render) token va AI kalit Environment Variables orqali olinadi.
-# (GitHub'ga yuklaganda bu joylar bo'sh turadi!)
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip().strip('"').strip("'")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip().strip('"').strip("'")
 GEMINI_MODELS = [
@@ -29,15 +34,11 @@ GEMINI_MODELS = [
     "gemini-flash-latest",
 ]
 GEMINI_MODEL = GEMINI_MODELS[0]
-# Sizning GitHub Pages sayt manzilingiz:
 SITE_URL = "https://imperiumteamuz.github.io/brightcity/"
 
 bot = telebot.TeleBot(BOT_TOKEN) if ":" in BOT_TOKEN else None
 
-# Foydalanuvchilar ma'lumotini vaqtincha saqlash (chat_id -> dict)
 user_sessions = {}
-
-# APK ilova ichida kirish uchun 6 xonali bir martalik kodlar (code -> dict)
 auth_codes = {}
 AUTH_CODE_TTL_SECONDS = 15 * 60
 
@@ -45,7 +46,6 @@ AUTH_CODE_TTL_SECONDS = 15 * 60
 def generate_auth_code(full_name: str, username: str, phone: str) -> str:
     """APK ilova ichidan brauzerga chiqmasdan kirish uchun 6 xonali kod yaratadi."""
     now = time.time()
-    # Muddati o'tgan eski kodlarni tozalash
     expired = [k for k, v in auth_codes.items() if v.get("expires_at", 0) < now]
     for k in expired:
         auth_codes.pop(k, None)
@@ -63,8 +63,45 @@ def generate_auth_code(full_name: str, username: str, phone: str) -> str:
     return "000000"
 
 
+def _build_model_payload(raw_bytes: bytes, model_name: str, strip_thinking: bool = False) -> bytes:
+    """Modelga mos eng tezkor JSON payload tayyorlaydi (thinkingConfig faqat qo'llab-quvvatlaydigan modellarga)."""
+    try:
+        obj = json.loads(raw_bytes.decode("utf-8"))
+        gen_cfg = obj.setdefault("generationConfig", {})
+        # 3.5 modellarida eskirgan temperature parametrini olib tashlaymiz
+        if "3.5" in model_name:
+            gen_cfg.pop("temperature", None)
+            if not strip_thinking:
+                gen_cfg.setdefault("thinkingConfig", {"thinkingLevel": "minimal"})
+            else:
+                gen_cfg.pop("thinkingConfig", None)
+        else:
+            gen_cfg.pop("thinkingConfig", None)
+        return json.dumps(obj).encode("utf-8")
+    except Exception:
+        return raw_bytes
+
+
+def _forward_gemini_request(url: str, body_bytes: bytes):
+    """Doimiy Keep-Alive ulanish (requests.Session) orqali Google AI ga so'rov yuboradi."""
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY,
+    }
+    if _http_session is not None:
+        resp = _http_session.post(url, data=body_bytes, headers=headers, timeout=10)
+        return resp.status_code, resp.content
+
+    req = urllib.request.Request(url, data=body_bytes, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as http_err:
+        return http_err.code, http_err.read()
+
+
 # ==========================================================
-# 2. BULUTLI SERVER (RENDER) UCHUN WEB-SERVER VA XAVFSIZ AI PROXY
+# 2. BULUTLI SERVER (RENDER) VA TEZKOR AI PROXY
 # ==========================================================
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
@@ -171,28 +208,24 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
             last_http_err = None
             for model_name in GEMINI_MODELS:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-                req = urllib.request.Request(
-                    url,
-                    data=raw_body,
-                    headers={
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": GEMINI_API_KEY,
-                    },
-                    method="POST",
-                )
+                payload_bytes = _build_model_payload(raw_body, model_name, strip_thinking=False)
                 try:
-                    with urllib.request.urlopen(req, timeout=10) as resp:
-                        resp_body = resp.read()
-                        self.send_response(resp.status)
+                    status_code, resp_body = _forward_gemini_request(url, payload_bytes)
+                    # Agar model thinkingConfig ni qabul qilmasa, usiz bir marta qayta urinamiz
+                    if status_code == 400 and b"thinking" in resp_body.lower():
+                        payload_bytes = _build_model_payload(raw_body, model_name, strip_thinking=True)
+                        status_code, resp_body = _forward_gemini_request(url, payload_bytes)
+
+                    if 200 <= status_code < 300:
+                        self.send_response(status_code)
                         self._send_cors_headers()
                         self.send_header("Content-Type", "application/json; charset=utf-8")
                         self.end_headers()
                         self.wfile.write(resp_body)
                         return
-                except urllib.error.HTTPError as http_err:
-                    err_bytes = http_err.read()
-                    last_http_err = (http_err.code, err_bytes)
-                    if http_err.code in (404, 429, 500, 502, 503, 504):
+
+                    last_http_err = (status_code, resp_body)
+                    if status_code in (400, 404, 429, 500, 502, 503, 504):
                         continue
                     break
                 except Exception as net_err:
@@ -215,7 +248,6 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
             self.wfile.write(err)
 
     def log_message(self, format, *args):
-        # Keraksiz loglarni yashirish
         pass
 
 
@@ -226,7 +258,6 @@ def start_health_server():
         print(f"🌐 Ko'p oqimli AI Server {port}-portda ishga tushdi.")
         server.serve_forever()
     except OSError:
-        # Lokal kompyuterda port band bo'lsa ham bot ishlashda davom etadi
         pass
 
 
@@ -295,7 +326,7 @@ if bot:
 
 
     # ==========================================================
-    # 5. ISM-FAMILIYANI QABUL QILISH VA SAYTGA KIRISH HAVOLASINI YUBORISH
+    # 5. ISM-FAMILIYANI QABUL QILISH VA HAVOLA + 6 XONALI KOD
     # ==========================================================
     @bot.message_handler(content_types=["text"])
     def handle_text(message):
@@ -369,7 +400,7 @@ if bot:
 if __name__ == "__main__":
     if bot:
         threading.Thread(target=start_health_server, daemon=True).start()
-        print("🚀 @brightcityuzbot va AI Proxy ishga tushdi!")
+        print("🚀 @brightcityuzbot va Tezkor AI Proxy ishga tushdi!")
         bot.infinity_polling(skip_pending=True)
     else:
         print("⚠️ BOT_TOKEN noto'g'ri yoki kiritilmagan (ikki nuqta ':' yo'q). Faqat AI Proxy ishga tushirilmoqda...")
