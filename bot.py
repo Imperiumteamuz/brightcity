@@ -5,7 +5,9 @@ BrightCity — Mening Obod Shahrim (@brightcityuzbot)
 
 import json
 import os
+import secrets
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,6 +36,31 @@ bot = telebot.TeleBot(BOT_TOKEN) if ":" in BOT_TOKEN else None
 
 # Foydalanuvchilar ma'lumotini vaqtincha saqlash (chat_id -> dict)
 user_sessions = {}
+
+# APK ilova ichida kirish uchun 6 xonali bir martalik kodlar (code -> dict)
+auth_codes = {}
+AUTH_CODE_TTL_SECONDS = 15 * 60
+
+
+def generate_auth_code(full_name: str, username: str, phone: str) -> str:
+    """APK ilova ichidan brauzerga chiqmasdan kirish uchun 6 xonali kod yaratadi."""
+    now = time.time()
+    # Muddati o'tgan eski kodlarni tozalash
+    expired = [k for k, v in auth_codes.items() if v.get("expires_at", 0) < now]
+    for k in expired:
+        auth_codes.pop(k, None)
+
+    for _ in range(10):
+        code = f"{secrets.randbelow(900000) + 100000}"
+        if code not in auth_codes:
+            auth_codes[code] = {
+                "fullName": full_name,
+                "username": f"@{username}" if username and not username.startswith("@") else (username or "@telegram_user"),
+                "phone": phone,
+                "expires_at": now + AUTH_CODE_TTL_SECONDS,
+            }
+            return code
+    return "000000"
 
 
 # ==========================================================
@@ -72,7 +99,53 @@ class HealthCheckHandler(BaseHTTPRequestHandler):
         self.wfile.write(f"BrightCity Bot + AI Server 24/7 ishlamoqda! ({status})".encode("utf-8"))
 
     def do_POST(self):
-        if self.path.rstrip("/") != "/api/gemini":
+        route = self.path.rstrip("/")
+
+        # APK ilova uchun 6 xonali Telegram kodni tekshirish
+        if route == "/api/auth/verify-code":
+            try:
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length <= 0 or content_length > 4096:
+                    raise ValueError("So'rov hajmi noto'g'ri")
+                body = json.loads(self.rfile.read(content_length).decode("utf-8"))
+                code = "".join(ch for ch in str(body.get("code", "")) if ch.isdigit())
+
+                entry = auth_codes.get(code)
+                if not entry or entry.get("expires_at", 0) < time.time():
+                    auth_codes.pop(code, None)
+                    payload = json.dumps({
+                        "ok": False,
+                        "error": "Kod noto‘g‘ri yoki muddati tugagan. Botda /start bosib yangi kod oling."
+                    }).encode("utf-8")
+                    self.send_response(400)
+                    self._send_cors_headers()
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(payload)
+                    return
+
+                user_data = {
+                    "fullName": entry["fullName"],
+                    "username": entry["username"],
+                    "phone": entry["phone"],
+                }
+                payload = json.dumps({"ok": True, "user": user_data}).encode("utf-8")
+                self.send_response(200)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(payload)
+                return
+            except Exception as exc:
+                err = json.dumps({"ok": False, "error": str(exc)}).encode("utf-8")
+                self.send_response(400)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(err)
+                return
+
+        if route != "/api/gemini":
             self.send_response(404)
             self._send_cors_headers()
             self.end_headers()
@@ -250,13 +323,16 @@ if bot:
                 magic_link = f"{SITE_URL.rstrip('/')}?{query_params}"
 
                 session["step"] = "done"
+                apk_code = generate_auth_code(full_name, username, phone)
 
                 summary_text = (
                     "🎉 <b>Tabriklaymiz! Ro‘yxatdan o‘tdingiz.</b>\n\n"
                     f"👤 <b>Ism-familiya:</b> {full_name}\n"
                     f"📱 <b>Telefon:</b> <code>{phone}</code>\n"
                     f"🆔 <b>Telegram:</b> @{username}\n\n"
-                    "Endi saytga kirish uchun pastdagi tugmani bosing:"
+                    f"🔑 <b>Android ilova (APK) uchun kirish kodi:</b> <code>{apk_code}</code>\n"
+                    "<i>(Kod 15 daqiqa amal qiladi — nusxalab ilovaga kiriting)</i>\n\n"
+                    "Yoki brauzerda kirish uchun pastdagi tugmani bosing:"
                 )
 
                 if magic_link.startswith("https://"):
