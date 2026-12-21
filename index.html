@@ -9,8 +9,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <title>BrightCity — Mening Obod Shahrim (AI + Cloud)</title>
 
     <!-- Tailwind CSS & Dark Mode Config -->
@@ -3165,6 +3166,30 @@ Rules: verified=true ONLY if AFTER clearly shows repaired/clean/working state. v
             }
         }
 
+        // ==========================================
+        // 10. YANGI MUAMMO YUBORISH (AI TRIAGE + DUBLIKAT)
+        // ==========================================
+        function openReportModal(usePinnedMapPoint = false) {
+            if (!currentUser) {
+                showToast('⚠️ Avval @brightcityuzbot orqali kiring', 'warning');
+                openTelegramModal();
+                return;
+            }
+            const modal = document.getElementById('report-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            syncModalScrollLock();
+            scheduleIconsRefresh();
+
+            if (usePinnedMapPoint) {
+                document.getElementById('report-gps-status').textContent = "📍 Urganch Map Pin";
+                document.getElementById('report-gps-display').textContent = `${selectedCoords.lat}, ${selectedCoords.lng}`;
+                checkNearbyDuplicate();
+            } else {
+                detectRealGPS(false);
+            }
+        }
+
         function closeReportModal() {
             const modal = document.getElementById('report-modal');
             modal.classList.add('hidden');
@@ -3879,6 +3904,11 @@ STRICT RULES:
         window.addEventListener('resize', syncLayoutMetrics);
         window.addEventListener('orientationchange', () => setTimeout(syncLayoutMetrics, 200));
 
+        // Service Worker'ni sahifa ochilishi bilan darhol ro'yxatdan o'tkazish (PWABuilder & Android APK uchun)
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        }
+
         // Ilovani ishga tushirish
         window.onload = function() {
             initTheme();
@@ -3887,10 +3917,6 @@ STRICT RULES:
             updateNavigationHighlights();
             syncLayoutMetrics();
             wakeUpAndCheckAI();
-
-            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
-            }
 
             if (window.CloudDB && typeof window.CloudDB.init === 'function') {
                 window.CloudDB.init((cloudIssues) => {
